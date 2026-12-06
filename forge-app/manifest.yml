@@ -272,6 +272,8 @@ remotes:
   operations:
   - compute
   - storage
+  storage:
+    inScopeEUD: true
 permissions:
   scopes:
   - delete:object:jira

@@ -75,6 +75,8 @@ remotes:
     operations:
       - compute
       - storage
+    storage:
+      inScopeEUD: true
 
 resources:
   - key: agent-resources
