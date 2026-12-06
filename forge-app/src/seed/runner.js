@@ -5,8 +5,8 @@
 // sub-step, so a step can be re-run safely and a step that runs low on time returns { again: true }
 // and is simply called again (Forge functions have a 25 s limit).
 //
-// Writes use asUser() — the Jira admin running setup — except custom-field values, which only the
-// owning app may set (asApp, PUT /rest/api/3/app/field/{fieldId}/value).
+// Writes use asUser() — the Jira admin running setup. The draft total and confidence live in the
+// constellate.draftScore issue property (the app ships no jira:customField module).
 
 import { kvs, WhereConditions } from '@forge/kvs';
 import { route } from '@forge/api';
@@ -34,7 +34,6 @@ import { getProjectKey, getSetup, updateSetup } from '../setup/config.js';
 import { getIssueTypes } from '../setup/project.js';
 
 const TIME_BUDGET_MS = 17000; // leave headroom under the 25 s function limit
-const FIELD_NAMES = { draftScore: 'Constellate Draft Score', confidence: 'Constellate Agent Confidence' };
 
 export function seedSummary() {
   const steps = buildSeedSteps(seedData);
@@ -81,22 +80,6 @@ async function issueTypesFor(projectKey) {
   if (t?.taskId && t?.subtaskId) return t;
   const fresh = await getIssueTypes(projectKey);
   return fresh.ok ? fresh : null;
-}
-
-async function findAppFields() {
-  const res = await jira(route`/rest/api/3/field`);
-  if (!res.ok) return {};
-  const byName = (n) => (res.data || []).find((f) => f.name === n)?.id || null;
-  return { draftScore: byName(FIELD_NAMES.draftScore), confidence: byName(FIELD_NAMES.confidence) };
-}
-
-async function setAppField(fieldId, issueId, value) {
-  const res = await jira(
-    route`/rest/api/3/app/field/${fieldId}/value`,
-    { method: 'PUT', body: { updates: [{ issueIds: [Number(issueId)], value }] } },
-    'app'
-  );
-  return res.ok ? null : errorText(res);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -240,17 +223,6 @@ async function finishPhase({ plan, state, caseIndex, accountId, lines, outOfTime
 
   if (!(await step('draft', async () => {
     const warnings = [];
-    const fields = await findAppFields();
-    const total = plan.draft.score.total_score;
-    const conf = plan.draft.score.overall_confidence;
-    if (fields.draftScore) {
-      const e = await setAppField(fields.draftScore, score.id, total);
-      if (e) warnings.push(`Could not set ${FIELD_NAMES.draftScore}: ${e}`);
-    } else warnings.push(`Custom field not found: ${FIELD_NAMES.draftScore}`);
-    if (fields.confidence) {
-      const e = await setAppField(fields.confidence, score.id, conf);
-      if (e) warnings.push(`Could not set ${FIELD_NAMES.confidence}: ${e}`);
-    } else warnings.push(`Custom field not found: ${FIELD_NAMES.confidence}`);
     const prop = buildDraftProperty({
       draft: plan.draft,
       timeline: state.timeline,

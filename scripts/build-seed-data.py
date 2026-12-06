@@ -20,7 +20,7 @@ What it does
 
 Usage
 -----
-    /Users/myraclark/seen_v0/scoring-service/.venv/bin/python scripts/build-seed-data.py
+    scoring-service/.venv/bin/python scripts/build-seed-data.py   # from the repo root
     ... --seed-set scoring-service/synth/seed_set --service scoring-service --require-engine
 """
 from __future__ import annotations

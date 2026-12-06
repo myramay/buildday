@@ -45,7 +45,6 @@ class JiraClient:
         self._system = system_token
         self._user = user_token
         self._client = httpx.AsyncClient(timeout=timeout, transport=transport, follow_redirects=True)
-        self._field_ids: dict[str, str | None] = {}
 
     async def aclose(self) -> None:
         await self._client.aclose()
@@ -95,18 +94,6 @@ class JiraClient:
             raise ValueError(f"Attachment is larger than {max_bytes // (1024 * 1024)} MB")
         return data
 
-    async def list_fields(self) -> list[dict]:
-        r = await self._request("GET", "/rest/api/3/field")
-        return r.json()
-
-    async def find_field_id(self, name: str) -> str | None:
-        if name not in self._field_ids:
-            fields = await self.list_fields()
-            for f in fields:
-                self._field_ids.setdefault(f.get("name"), f.get("id"))
-            self._field_ids.setdefault(name, None)
-        return self._field_ids[name]
-
     async def list_transitions(self, key: str) -> list[dict]:
         r = await self._request("GET", f"/rest/api/3/issue/{key}/transitions")
         return r.json().get("transitions", [])
@@ -123,10 +110,6 @@ class JiraClient:
 
     async def set_issue_property(self, key: str, prop: str, value: Any) -> None:
         await self._request("PUT", f"/rest/api/3/issue/{key}/properties/{prop}", write=True, json=value)
-
-    async def set_app_field_value(self, field_id: str, issue_id: str | int, value: Any) -> None:
-        body = {"updates": [{"issueIds": [int(issue_id)], "value": value}]}
-        await self._request("PUT", f"/rest/api/3/app/field/{field_id}/value", write=True, json=body)
 
     async def add_labels(self, key: str, labels: Iterable[str]) -> None:
         body = {"update": {"labels": [{"add": l} for l in labels]}}

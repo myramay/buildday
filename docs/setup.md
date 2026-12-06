@@ -32,7 +32,7 @@ This document covers the admin page `constellate-setup`, its resolver `setup-res
 - **`function`:** `setup-resolver` → `index.setupHandler`
 - **`resources`:** `setup-page` → `src/setup/frontend/index.jsx`
 - **Scopes:**
-  - Jira: `read:jira-work`, `write:jira-work`, `read:jira-user`, `manage:jira-configuration`, `manage:jira-project`, `write:app-data:jira`
+  - Jira: `read:jira-work`, `write:jira-work`, `read:jira-user`, `manage:jira-configuration`, `manage:jira-project`
   - Storage: `storage:app`
   - JSM: `read:servicedesk-request`, `read:requesttype:jira-service-management`, `write:requesttype:jira-service-management`
   - Confluence: `read:space:confluence`, `write:space:confluence`, `write:confluence-space`
@@ -82,7 +82,7 @@ Warnings are stored as `"<step>: message"`, and re-running a step replaces that 
 
 ## Step details: what is automated, and why
 
-All admin-level calls run **as the admin user** (`asUser()`), because the page is a `jira:adminPage`. The one exception is app-owned custom field values, which only the owning app may set. Those calls use `asApp()` with `PUT /rest/api/3/app/field/{id}/value`. Every endpoint below was checked against the current Jira v3, JSM and Confluence v1/v2 OpenAPI specs.
+All admin-level calls run **as the admin user** (`asUser()`), because the page is a `jira:adminPage`. The draft total and confidence are kept in the `constellate.draftScore` issue property; the app ships no custom fields. Every endpoint below was checked against the current Jira v3, JSM and Confluence v1/v2 OpenAPI specs.
 
 ### 1. Project (automated)
 1. `GET /rest/api/3/project/{key}`: if the project exists, it is adopted.

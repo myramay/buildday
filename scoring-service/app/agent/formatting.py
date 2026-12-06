@@ -153,6 +153,7 @@ def markdown_summary(issue_key: str, score: dict, run_id: str, reached_status: s
 
 
 HELP_TEXT = (
+    "🧪 **Synthetic data** — this demo uses synthetic cases only (pseudonymous refs such as SYN-0003).\n\n"
     "**Constellate Scoring Agent** drafts scores for complex-figure drawings, for clinician review.\n\n"
     "How to use me:\n"
     "1. Open a **Score: Complex Figure** work item and attach the drawing (PNG or JPEG).\n"

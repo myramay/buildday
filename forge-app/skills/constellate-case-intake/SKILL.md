@@ -1,6 +1,6 @@
 ---
 name: constellate-case-intake
-description: Check whether a Constellate evaluation case (synthetic demo data) is ready, summarize its status across the parent form, teacher form, complex-figure scoring and report items, flag parent-vs-teacher rating differences, draft a teacher-form reminder, and generate the Confluence pre-assessment brief linked to the case. Scores are draft scores for clinician review; the clinician has the final say.
+description: Check whether a Constellate evaluation case (synthetic demo data, by child ref such as SYN-0002 or Jira key) is ready, list cases with parent–teacher conflicts or missing items, summarize its status across the parent form, teacher form, complex-figure scoring and report items, flag parent-vs-teacher rating differences, draft a teacher-form reminder, and generate the Confluence pre-assessment brief linked to the case. Scores are draft scores for clinician review; the clinician has the final say.
 ---
 
 # Constellate case intake
@@ -13,7 +13,7 @@ Use this skill when someone asks about the readiness or status of a Constellate 
 - Ratings use the "Constellate Behavior Checklist (demo)", our own generic checklist. Domain scores are mean item ratings from 0 to 3 in five domains: attention, activity level, mood, social, learning.
 
 ## Tools
-Every tool takes an optional `caseKey`. If omitted, it uses the work item the user is viewing. A child item key or referral key is resolved to its case automatically.
+The case tools take an optional `caseKey`: either the pseudonymous child ref (for example `SYN-0002`) or a Jira key of the case, one of its child items or its referral (for example `CNST-10`). If omitted, they use the work item the user is viewing. Child item, referral and SYN refs are resolved to the case automatically. For questions across cases, call `list-cases` instead.
 
 | Tool | Use it to |
 |---|---|
@@ -22,6 +22,8 @@ Every tool takes an optional `caseKey`. If omitted, it uses the work item the us
 | `flag-informant-conflicts` | list domains where parent and teacher domain scores differ by at least `threshold` (default 1.0) |
 | `draft-teacher-reminder` | return reminder text for the teacher form. It is never sent automatically |
 | `generate-preassessment-brief` | create or refresh the Confluence brief and link it to the case. If Confluence is unavailable, it falls back to a Jira comment and says so |
+| `list-cases` | list every case with child ref, forms received, scoring stage, parent–teacher conflicts and what is missing. Use it for cross-case questions such as "Which cases have parent–teacher conflicts?" |
+| `score-work-item` | draft a score for clinician review on a "Score: Complex Figure" work item (input `issueKey`) |
 
 ## Rules
 1. Start any case answer with "(Synthetic demo data.)".

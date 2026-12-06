@@ -538,7 +538,10 @@ const App = () => {
     let appearance = 'success';
     if (!t.attempted) message = `${res.summary} The status was not changed.`;
     else if (t.ok) message = `${res.summary} Moved to ${t.status}.`;
-    else {
+    else if (t.error) {
+      appearance = 'warning';
+      message = `${res.summary} The status could not be changed with your Jira permissions (${t.error}); ask a project admin or move the work item manually.`;
+    } else {
       appearance = 'warning';
       message = `${res.summary} No transition to Scored was available${t.available?.length ? ` (available: ${t.available.join(', ')})` : ''}; move the work item manually.`;
     }

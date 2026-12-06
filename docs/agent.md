@@ -71,9 +71,7 @@ The pipeline follows contracts §3. Jira writes use `x-forge-oauth-system`, and 
 1. **Find the drawing.** Call `GET /rest/api/3/issue/{key}?fields=attachment,summary,labels,parent,status,assignee`. Take the newest `image/png` or `image/jpeg` attachment whose name does not start with `constellate-annotated-`.
 2. **Score it.** Download it with `GET /rest/api/3/attachment/content/{id}?redirect=false` (20 MB cap). Call `score_image(bytes)` in a worker thread.
 3. **Attach the annotated image.** `POST /rest/api/3/issue/{key}/attachments` (`X-Atlassian-Token: no-check`), named `constellate-annotated-<runId>.png`. This step is best effort: a failure is recorded in `warnings`.
-4. **Set the custom fields.** `GET /rest/api/3/field`, then `PUT /rest/api/3/app/field/{id}/value` for "Constellate Draft Score" and "Constellate Agent Confidence". This step is best effort.
-   - The draft score is the total.
-   - The confidence is a **percentage, 0–100**.
+4. **No custom fields.** The app ships no `jira:customField` module, so nothing is written to fields. The total and confidence are kept in the `constellate.draftScore` issue property (next step).
 5. **Save the draft.** `PUT /rest/api/3/issue/{key}/properties/constellate.draftScore`, in the §4 schema with no image bytes. This step is required.
 6. **Move the work item.** Transition to `Needs Clinician Review`, then try `In Review` and then `Review`. The status is matched by target status name, then by transition name. If no transition matches, the `constellate-needs-review` label is added.
 7. **Post the comment.** An ADF comment (§6):

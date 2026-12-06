@@ -27,16 +27,16 @@ Many of these practices already run their intake and case work in tools like Jir
 Constellate is a Forge app that turns an Atlassian site into a workspace for a pediatric evaluation team. Follow one synthetic child, **SYN-0003**, through it:
 
 1. **Referral → case.** An "Evaluation referral" arrives through Jira Service Management (service space "Constellate Referrals"). A Forge trigger creates an evaluation case in the Jira project **CNST**, with child items for the parent form, teacher form, complex-figure scoring and the report.
-2. **Assign the scoring to an agent.** The clinician opens "Score: Complex Figure — SYN-0003" and sets the assignee to **Constellate Scoring Agent**. This is a `rovo:agentConnector`, an assignable agent that Jira calls over A2A 1.0 JSON-RPC. Our hosted service verifies the Forge Invocation Token against Atlassian's JWKS, downloads the drawing, and runs our own OpenCV scoring engine on it.
+2. **Assign the scoring to an agent.** The clinician opens "Score: Complex Figure — SYN-0003" and, with Jira's **Agents** button next to the status, assigns it to **Constellate Scoring Agent**. This is a `rovo:agentConnector`, an assignable agent that Jira calls over A2A 1.0 JSON-RPC. Our hosted service verifies the Forge Invocation Token against Atlassian's JWKS, downloads the drawing, and runs our own OpenCV scoring engine on it.
 3. **An explained draft, not a black box.** Within seconds the agent:
    - posts a comment with a "Synthetic data — Draft score for clinician review" banner
    - adds a per-element table for all 18 rubric elements: score, confidence and a plain-English note, with ⚠️ on low-confidence elements
    - attaches an **annotated drawing** with every element boxed and colour-coded
-   - sets labels and fields
+   - stores the draft in the work item's `constellate.draftScore` property and adds the `constellate-drafted` label
    - moves the item to **Needs Clinician Review**
 
    In our live run it drafted **22/36 at 76% overall confidence**.
-4. **The clinician decides.** In the **Constellate Review** issue panel the clinician sees the annotated drawing next to the table and chooses Accept, Adjust or Reject for each element. Nothing is pre-accepted, and "Save review" stays disabled until all 18 elements have a decision. In our run the clinician adjusted one element (E08, small square: 0.5 → 1) and accepted the rest. The panel recorded "17/18 elements accepted unchanged; final total 22.5/36" and moved the item to **Scored**.
+4. **The clinician decides.** In the **Constellate Review** issue panel (opened from the work item's *View app actions* menu) the clinician sees the annotated drawing next to the table and chooses Accept, Adjust or Reject for each element. Nothing is pre-accepted, and "Save review" stays disabled until all 18 elements have a decision. In our run the clinician adjusted one element (E08, small square: 0.5 → 1) and accepted the rest. The panel recorded "17/18 elements accepted unchanged; final total 22.5/36" and moved the item to **Scored**.
 5. **Trust you can measure.** The **Constellate — Scoring Agreement** page is built from the stored clinician review records. It shows:
    - items scored
    - % of elements accepted unchanged
@@ -47,7 +47,7 @@ Constellate is a Forge app that turns an Atlassian site into a workspace for a p
    - a per-element agreement bar chart and the hardest elements
 
    A practice can see where the agent is reliable and where clinicians keep correcting it.
-6. **Intake on autopilot, in Rovo Chat.** The **Intake Coordinator** (`rovo:agent`) uses reusable actions to answer things like "What's missing for this case?". In our run it reported that case CNST-6 (SYN-0002) was 3/8 complete and that the teacher form was missing, so parent–teacher differences couldn't be compared yet. It offered to draft a teacher reminder. When asked, it ran **Generate pre-assessment brief** (a CREATE action, confirmed by the user). That created the Confluence page "Pre-assessment brief — SYN-0007 (Synthetic)", linked from the Jira case.
+6. **Intake on autopilot, in Rovo Chat.** The **Intake Coordinator** (`rovo:agent`) uses reusable actions to answer things like "What's missing for SYN-0002?" or, across every case, "Which cases have parent–teacher conflicts?". Cases can be named by their pseudonymous ref. In our run it reported that case CNST-6 (SYN-0002) was 3/8 complete and that the teacher form was missing, so parent–teacher differences couldn't be compared yet. It offered to draft a teacher reminder. When asked, it ran **Generate pre-assessment brief** (a CREATE action, confirmed by the user). That created the Confluence page "Pre-assessment brief — SYN-0007 (Synthetic)", linked from the Jira case.
 7. **One-click setup.** The **Constellate Setup** admin page creates everything the demo needs, and each step is safe to re-run:
    - the CNST project
    - the "Needs Clinician Review" and "Scored" statuses and transitions
@@ -78,7 +78,7 @@ Constellate is a Forge app that turns an Atlassian site into a workspace for a p
                          │  SendMessage → TASK_STATE_WORKING; background pipeline:               │
                          │   fetch drawing → OpenCV engine (18-element rubric ccf-1.0)           │
                          │   → upload annotated PNG → issue property constellate.draftScore      │
-                         │   → fields + labels → transition "Needs Clinician Review"             │
+                         │   → labels → transition "Needs Clinician Review"                      │
                          │   → ADF comment → GetTask returns TASK_STATE_COMPLETED                │
                          └────────────────────────────────────────────┬──────────────────────────┘
                                                                       ▼
@@ -117,6 +117,7 @@ Constellate is a Forge app that turns an Atlassian site into a workspace for a p
 | `action` | `draft-teacher-reminder` (GET) | Drafts a polite reminder using only the pseudonymous ref. It never sends anything |
 | `action` | `summarize-case-status` (GET) | Case status across child items, including scoring stage and agreement |
 | `action` | `generate-preassessment-brief` (CREATE) | Creates or refreshes the Confluence brief and links it from the case. Falls back to a Jira comment |
+| `action` | `list-cases` (GET) | Every case with its child ref, forms received, scoring stage, parent–teacher conflicts and what is missing, for cross-case questions |
 | `endpoint` | `a2a-json-rpc`, `score-action-endpoint` | Forge Remote endpoints to the scoring service (app system + user tokens) |
 | `remotes` | `constellate-remote` | The hosted scoring service |
 | `trigger` | `referral-created-trigger` | `avi:jira:created:issue` → turns an "Evaluation referral" into a case and child items (idempotent) |
@@ -124,7 +125,7 @@ Constellate is a Forge app that turns an Atlassian site into a workspace for a p
 | `jira:globalPage` | `constellate-dashboard` | **Constellate — Scoring Agreement** dashboard |
 | `jira:adminPage` | `constellate-setup`, `constellate-setup-start` | **Constellate Setup**; the second is the "Get started" page |
 | `graph:connector` | `constellate-graph` | Pushes each brief to Teamwork Graph as an `atlassian:document` associated with the case |
-| `function` | `referral-handler`, `intake-*`, `graph-connection`, `review-resolver`, `setup-resolver` | Handlers and resolvers |
+| `function` | `referral-handler`, `intake-*`, `graph-connection`, `review-resolver`, `dashboard-resolver`, `setup-resolver` | Handlers and resolvers. The issue panel and the dashboard use separate resolvers; the panel only acts on the work item Forge signs into its context |
 
 ## How it meets the main technology requirement
 
@@ -135,7 +136,7 @@ Constellate is a **Forge app** (`forge-app/manifest.yml`, app compatibility: Jir
 | **Jira** | Project CNST, the case and child work items, and custom statuses "Needs Clinician Review" and "Scored" with transitions. Issue properties `constellate.draftScore` and `constellate.case`. Attachments for the drawing and the annotated image, plus ADF comments. Modules: `jira:issuePanel` (Constellate Review), `jira:globalPage` (Scoring Agreement), `jira:adminPage` (Setup) and a `trigger` on `avi:jira:created:issue`. |
 | **Jira Service Management** | Setup creates the service space "Constellate Referrals" with the request type "Evaluation referral". A referral automatically becomes a case and child items through the trigger, which recognises the request type through the Service Management REST API. |
 | **Confluence** | `generate-preassessment-brief` creates or updates "Pre-assessment brief — SYN-000x (Synthetic)" in the CNST space (Confluence REST v2), and adds a Jira remote link from the case to the page. |
-| **Rovo** | An assignable agent (`rovo:agentConnector`, A2A), a chat agent (`rovo:agent`), six reusable `action` modules and a `rovo:skill`. |
+| **Rovo** | An assignable agent (`rovo:agentConnector`, A2A), a chat agent (`rovo:agent`), seven reusable `action` modules and a `rovo:skill`. |
 
 We call no Forge LLM APIs. Rovo provides the agent reasoning, and our own hosted CV service (a Forge Remote) does the scoring.
 
@@ -156,10 +157,10 @@ We ship all three kinds of agent module, and they share one pipeline.
 
 | What | Module / key | Where judges see it |
 |---|---|---|
-| **Assignable agent** (A2A) | `rovo:agentConnector` `constellate-scoring-agent` ("Constellate Scoring Agent") | Open CNST → "Score: Complex Figure — SYN-0003" → **Assignee → Constellate Scoring Agent**. Within about 10–30 s you'll see a comment with the per-element table and the annotated drawing, and the status changes to *Needs Clinician Review*. You can also @mention it in a comment. Video 0:35–1:35. |
-| **Chat agent** | `rovo:agent` `intake-coordinator` ("Intake Coordinator") | **Rovo Chat → Browse agents → Intake Coordinator**. Ask "What's missing for SYN-0002?" or "Generate the pre-assessment brief for SYN-0003". Video 2:25–3:25. |
-| **Reusable actions** | `score-work-item`, `check-case-completeness`, `flag-informant-conflicts`, `draft-teacher-reminder`, `summarize-case-status`, `generate-preassessment-brief` | **Rovo Studio → Agents → (any agent) → Actions**. `score-work-item` is the same scoring pipeline as the assignable agent, exposed as an action **any other Rovo agent can call** (for example "score CNST-12"). The Intake Coordinator uses all six. |
-| **Reusable skill** (Preview) | `rovo:skill` `constellate-case-intake` | `forge-app/skills/constellate-case-intake/SKILL.md`. It packages the five intake actions with guidance on using them safely (synthetic, pseudonymous, no clinical determinations). The Intake Coordinator lists it under `skills`. |
+| **Assignable agent** (A2A) | `rovo:agentConnector` `constellate-scoring-agent` ("Constellate Scoring Agent") | First enable the agent once (Agents → See all agents → search "Constellate" → open it → **Start session**). Then open CNST → "Score: Complex Figure — SYN-0003" → **Agents** button next to the status → **Constellate Scoring Agent**. Within about 10–30 s you'll see a comment with the per-element table and the annotated drawing, and the status changes to *Needs Clinician Review*. You can also @mention it in a comment. Video 0:35–1:35. |
+| **Chat agent** | `rovo:agent` `intake-coordinator` ("Intake Coordinator") | **Ask Rovo** (top right) → change agent → **Intake Coordinator**. Ask "What's missing for SYN-0002?", "Which cases have parent–teacher conflicts?" or "Generate the pre-assessment brief for SYN-0007" (then **Confirm**). Video 2:25–3:25. |
+| **Reusable actions** | `score-work-item`, `check-case-completeness`, `flag-informant-conflicts`, `draft-teacher-reminder`, `summarize-case-status`, `generate-preassessment-brief`, `list-cases` | **Rovo Studio → Agents → (any agent) → Actions**. `score-work-item` is the same scoring pipeline as the assignable agent, exposed as an action **any other Rovo agent can call** (for example "score CNST-12"). The Intake Coordinator uses all seven. |
+| **Reusable skill** (Preview) | `rovo:skill` `constellate-case-intake` | `forge-app/skills/constellate-case-intake/SKILL.md`. It packages the six intake actions and `score-work-item` with guidance on using them safely (synthetic, pseudonymous, no clinical determinations). The Intake Coordinator lists it under `skills`. |
 
 Why it's a strong agent entry:
 - **The assignable agent is real.** It's a remote A2A agent with Forge Invocation Token verification, an async task model (`SendMessage` → `GetTask`, cancel support, input-required when no drawing is attached), and auditable writes back to Jira.

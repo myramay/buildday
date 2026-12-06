@@ -1,12 +1,14 @@
 // Resolver for the Constellate Review issue panel and the Scoring Agreement dashboard
-// (function key `review-resolver`, contracts §7).
+// (function keys `review-resolver` and `dashboard-resolver`, contracts §7).
 import Resolver from '@forge/resolver';
 import api, { route } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
 import { ANNOTATED_PREFIX, KVS, PROPS, STATUS, DECISIONS } from '../shared/constants.js';
 import { getIssueProperty, transitionToFirst } from '../shared/jira.js';
 import {
+  PanelError,
   ReviewValidationError,
+  trustedIssueKey,
   buildReviewRecord,
   buildSummaryAdf,
   draftElements,
@@ -17,25 +19,6 @@ import { computeMetrics } from './metrics.js';
 
 const MAX_IMAGE_BYTES = 3.5 * 1024 * 1024; // keep the invoke response well under the 5 MB payload limit
 const ISSUE_FIELDS = 'summary,labels,status,parent,attachment';
-
-class PanelError extends Error {
-  constructor(code, message) {
-    super(message);
-    this.code = code;
-  }
-}
-
-/** The issue key Forge signed into the context wins; a mismatching client value is refused. */
-function trustedIssueKey(payload, context) {
-  const fromContext = context?.extension?.issue?.key;
-  const fromPayload = payload?.issueKey;
-  if (fromContext && fromPayload && fromContext !== fromPayload) {
-    throw new PanelError('ISSUE_MISMATCH', 'This panel is not open on the requested work item.');
-  }
-  const key = fromContext || fromPayload;
-  if (!key || typeof key !== 'string') throw new PanelError('NO_ISSUE', 'No work item in context.');
-  return key;
-}
 
 async function fetchIssue(issueKey) {
   const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}?fields=${ISSUE_FIELDS}`);
@@ -124,16 +107,18 @@ export async function getReviewState({ payload, context }) {
   }
 }
 
-async function withUserFallback(fn) {
+/**
+ * Run a write as the signed-in clinician. There is deliberately no fallback to the app actor:
+ * a permission denial (401/403, or no transition available to this user) must surface to the
+ * clinician instead of being silently performed with the app's broader permissions.
+ */
+async function asClinician(fn) {
   try {
     const r = await fn('user');
-    const denied = /40[13]/.test(String(r?.error || '')) || (Array.isArray(r?.available) && r.available.length === 0);
-    if (r && r.ok === false && denied) return { ...(await fn('app')), actor: 'app' };
     return { ...r, actor: 'user' };
   } catch (e) {
-    // e.g. the clinician has not granted user consent yet; fall back to the app actor.
-    console.warn('asUser call failed, retrying as app', e?.message || e);
-    return { ...(await fn('app')), actor: 'app' };
+    console.warn('asUser write failed', e?.message || e);
+    return { ok: false, error: String(e?.message || e), actor: 'user' };
   }
 }
 
@@ -176,7 +161,7 @@ export async function saveReview({ payload, context }) {
     let transition = { ok: null, skipped: true };
     if (record.decision !== DECISIONS.rejected) {
       try {
-        transition = await withUserFallback((actor) => transitionToFirst(issueKey, STATUS.scored, actor));
+        transition = await asClinician((actor) => transitionToFirst(issueKey, STATUS.scored, actor));
       } catch (e) {
         transition = { ok: false, error: String(e?.message || e) };
       }
@@ -185,7 +170,7 @@ export async function saveReview({ payload, context }) {
     let comment;
     try {
       const adf = buildSummaryAdf(record, { transitioned: transition.skipped ? null : !!transition.ok });
-      comment = await withUserFallback((actor) => postComment(issueKey, adf, actor));
+      comment = await asClinician((actor) => postComment(issueKey, adf, actor));
     } catch (e) {
       comment = { ok: false, error: String(e?.message || e) };
     }
@@ -200,6 +185,7 @@ export async function saveReview({ payload, context }) {
         status: transition.status || null,
         available: transition.available || [],
         actor: transition.actor || null,
+        error: transition.error || null,
       },
       commentPosted: !!comment.ok,
     };
@@ -232,9 +218,13 @@ export async function getDashboard({ payload }) {
   }
 }
 
+// Issue panel resolver (function `review-resolver`): issue-scoped calls only.
 const resolver = new Resolver();
 resolver.define('getReviewState', getReviewState);
 resolver.define('saveReview', saveReview);
-resolver.define('getDashboard', getDashboard);
-
 export const definitions = resolver.getDefinitions();
+
+// Dashboard resolver (function `dashboard-resolver`): aggregate metrics only, no issue access.
+const dashboardResolver = new Resolver();
+dashboardResolver.define('getDashboard', getDashboard);
+export const dashboardDefinitions = dashboardResolver.getDefinitions();

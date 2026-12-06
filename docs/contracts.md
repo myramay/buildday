@@ -15,7 +15,7 @@ Clinician assigns "Score: Complex Figure" to Constellate Scoring Agent (rovo:age
 Jira ──A2A 1.0 JSON-RPC (FIT-signed)──▶ scoring-service /a2a/json-rpc  (Python FastAPI, public HTTPS)
           SendMessage → TASK_STATE_WORKING (fast) ; async pipeline:
             GET attachment → /score (in-process) → upload annotated PNG → set issue property
-            → set fields → comment (ADF) → transition "Needs Clinician Review" → TASK_STATE_COMPLETED
+            → comment (ADF) → transition "Needs Clinician Review" → TASK_STATE_COMPLETED
                                                                                    ▼
 Issue panel (Forge UI Kit) reads issue property, renders annotated image + per-element table
 Clinician Accept / Adjust / Reject per element → review record (Forge KVS) → transition "Scored"
@@ -137,9 +137,7 @@ The maximum total is 36.
 2. **Score.** Download it with `GET /rest/api/3/attachment/content/{id}`, then call `score_image(bytes)` in process.
 3. **Upload the annotated image.** `POST /rest/api/3/issue/{key}/attachments` with filename `constellate-annotated-<runId>.png`.
 4. **Store the draft.** `PUT /rest/api/3/issue/{key}/properties/constellate.draftScore`, using the **issue property schema** (§4).
-5. **Set fields (best effort).** Fields are named "Constellate Draft Score" and "Constellate Agent Confidence" (Forge `jira:customField`, type number).
-   - Find each field id via `GET /rest/api/3/field`, then set it with `PUT /rest/api/3/app/field/{fieldId}/value`.
-   - Failures are logged into `draftScore.warnings` and do not fail the run.
+5. **No custom fields.** The app ships no `jira:customField` module, so there is no field step. The draft total and overall confidence live only in the `constellate.draftScore` issue property (step 4). Comments never mention custom fields.
 6. **Comment** with an ADF comment (§6).
 7. **Transition** to the status named `Needs Clinician Review`. If that is unavailable, try the fallbacks `["In Review", "Review"]`.
    - If no transition is available, add the label `constellate-needs-review` and mention this in the comment.
@@ -201,7 +199,7 @@ The child is referred to by a pseudonymous ref such as `SYN-0007`. **Never use r
   "sourceAttachmentId": "10023",
   "annotatedAttachmentId": "10031",
   "score": { /* the /score response WITHOUT annotated_image */ },
-  "warnings": ["Custom field not found: Constellate Draft Score"],
+  "warnings": ["Annotated image could not be attached (HTTP 413)."],
   "synthetic": true
 }
 ```
@@ -290,8 +288,8 @@ Never write "diagnosis" or "diagnose".
 | Workstream | Modules |
 |---|---|
 | B (agent) | `rovo:agentConnector` `constellate-scoring-agent`; `endpoint` `a2a-json-rpc`, `score-action-endpoint`; `action` `score-work-item`; `remotes` `constellate-remote` |
-| C (review) | `jira:issuePanel` `constellate-review-panel` (title "Constellate Review"); `jira:globalPage` `constellate-dashboard` (title "Constellate — Scoring Agreement"); function `review-resolver` |
-| D (intake) | `trigger` `referral-created-trigger` (avi:jira:created:issue); function `referral-handler`; `rovo:agent` `intake-coordinator` (name "Intake Coordinator"); `action`s `check-case-completeness`, `flag-informant-conflicts`, `draft-teacher-reminder`, `summarize-case-status`, `generate-preassessment-brief`; `rovo:skill` `constellate-case-intake` (Preview); `graph:connector` (optional) |
+| C (review) | `jira:issuePanel` `constellate-review-panel` (title "Constellate Review"); `jira:globalPage` `constellate-dashboard` (title "Constellate — Scoring Agreement"); functions `review-resolver` (panel: `getReviewState`, `saveReview`; uses only `context.extension.issue.key`; writes run as the user with no app fallback) and `dashboard-resolver` (dashboard: `getDashboard` only) |
+| D (intake) | `trigger` `referral-created-trigger` (avi:jira:created:issue); function `referral-handler`; `rovo:agent` `intake-coordinator` (name "Intake Coordinator"); `action`s `check-case-completeness`, `flag-informant-conflicts`, `draft-teacher-reminder`, `summarize-case-status`, `generate-preassessment-brief`, `list-cases` (function `intake-list-cases`); case actions accept a child ref (`SYN-0002`) or a Jira key as `caseKey`; `rovo:skill` `constellate-case-intake` (Preview); `graph:connector` (optional) |
 | E (setup/seed) | `jira:adminPage` `constellate-setup` (title "Constellate Setup", `useAsConfig: true`?) or a `jira:globalPage` subpage; function `setup-resolver` |
 
 Function keys must be ≤ 23 chars.
@@ -303,7 +301,6 @@ Function keys must be ≤ 23 chars.
   - `read:jira-user`
   - `manage:jira-configuration`
   - `manage:jira-project`
-  - `write:app-data:jira`
 - Remote auth:
   - `read:app-system-token`
   - `read:app-user-token`

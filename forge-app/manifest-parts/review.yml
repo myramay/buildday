@@ -14,12 +14,14 @@ modules:
     - key: constellate-dashboard
       resource: dashboard
       resolver:
-        function: review-resolver
+        function: dashboard-resolver
       render: native
       title: Constellate — Scoring Agreement
   function:
     - key: review-resolver
       handler: index.reviewHandler
+    - key: dashboard-resolver
+      handler: index.dashboardHandler
 resources:
   - key: review-panel
     path: src/review/frontend/index.jsx

@@ -6,6 +6,8 @@
 #  - `constellate-setup` is the page listed under Jira admin settings → Apps (sidebar).
 #  - `constellate-setup-start` reuses the same UI as the "Get started" button in Manage apps
 #    (useAsGetStarted; only one such entry is allowed and it cannot have pages/sections).
+#    Per the jira:adminPage docs the useAsGetStarted entry "won't be displayed on the sidebar", so the
+#    admin sidebar shows "Constellate Setup" once; both entries are kept on purpose.
 modules:
   jira:adminPage:
     - key: constellate-setup
@@ -34,7 +36,6 @@ permissions:
     - read:jira-user                # GET /myself (project lead)
     - manage:jira-configuration     # create project, statuses, workflows, GET /field
     - manage:jira-project           # project settings
-    - write:app-data:jira           # app-owned custom field values (Constellate Draft Score / Agent Confidence)
     - storage:app                   # KVS config:* , review:* , seed:case:*
     - read:servicedesk-request      # GET /rest/servicedeskapi/servicedesk (+ request types)
     - read:requesttype:jira-service-management   # JSM request types (granular, per JSM spec)

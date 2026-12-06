@@ -9,6 +9,7 @@
 //   intake-reminder      → index.draftTeacherReminder
 //   intake-summary       → index.summarizeCase
 //   intake-brief         → index.generatePreassessmentBrief
+//   intake-list-cases    → index.listCases
 //   graph-connection     → index.onGraphConnectionChange
 //
 // createCaseFromReferral is a library export (for workstream E's seed), not a manifest handler.
@@ -20,5 +21,6 @@ export {
   draftTeacherReminder,
   summarizeCase,
   generatePreassessmentBrief,
+  listCases,
 } from './actions.js';
 export { onConnectionChange as onGraphConnectionChange } from '../graph/connector.js';
