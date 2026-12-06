@@ -1,0 +1,85 @@
+# Workstream B — Constellate Scoring Agent (assignable, rovo:agentConnector) + Rovo action.
+# The lead merges this into forge-app/manifest.yml. Shapes mirror
+# atlassian-labs/explore-forge-remote-agent apps/forge/manifest.yml and FORGE_NOTES.md Part 1 §2-3.
+#
+# REMOTE_BASE_URL is read from the deploying shell's environment (manifest variable
+# substitution), e.g.  export REMOTE_BASE_URL=https://xyz.trycloudflare.com && forge deploy
+# It is NOT a `forge variables set` runtime variable. The non-routable default (same
+# bootstrap value as the sample) only keeps `forge lint` working for other workstreams;
+# never deploy with it (scripts/dev-tunnel.sh prints the right deploy command).
+environment:
+  variables:
+    - key: REMOTE_BASE_URL
+      default: "https://unconfigured.invalid"
+
+modules:
+  rovo:agentConnector:
+    - key: constellate-scoring-agent
+      name: Constellate Scoring Agent
+      description: >-
+        Assign a "Score: Complex Figure" work item to get a draft score for clinician review,
+        with per-element scores, confidence, an annotated drawing and flags. Synthetic data only.
+      icon: resource:agent-resources;icons/constellate-scoring-agent.svg
+      conversationStarters:
+        - How do I get a draft score for a complex-figure drawing?
+        - Score CNST-12
+      productContexts:
+        - jira
+      protocols:
+        agent2Agent:
+          version: "1.0"
+          jsonRpcTransport:
+            endpoint: a2a-json-rpc
+            streaming: false
+
+  action:
+    - key: score-work-item
+      name: Score work item drawing
+      endpoint: score-action-endpoint
+      actionVerb: UPDATE
+      description: >-
+        Drafts a score for clinician review for the complex-figure drawing attached to a Jira
+        work item, posts it as a comment and moves the item to Needs Clinician Review.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The key of the Jira work item that has the drawing attached, for example CNST-12.
+
+  endpoint:
+    - key: a2a-json-rpc
+      remote: constellate-remote
+      route:
+        path: /a2a/json-rpc
+      # Jira forwards x-forge-oauth-system (app actor; used for writes) and
+      # x-forge-oauth-user (invoking user; used for reads).
+      auth:
+        appSystemToken:
+          enabled: true
+        appUserToken:
+          enabled: true
+    - key: score-action-endpoint
+      remote: constellate-remote
+      route:
+        path: /forge/actions/score-work-item
+      auth:
+        appSystemToken:
+          enabled: true
+        appUserToken:
+          enabled: true
+
+remotes:
+  - key: constellate-remote
+    baseUrl: ${REMOTE_BASE_URL}
+
+resources:
+  - key: agent-resources
+    path: resources/agent
+
+permissions:
+  scopes:
+    - read:jira-work          # required by agentConnector; issue, attachments, fields, transitions
+    - write:jira-work         # comment, attachment upload, issue property, labels, transition, app field value
+    - read:app-system-token   # x-forge-oauth-system header
+    - read:app-user-token     # x-forge-oauth-user header
