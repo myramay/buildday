@@ -16,7 +16,9 @@ An assignable AI teammate that drafts explained scores for pediatric evaluation 
 
 ## Inspiration
 
-As a kid, our founder waited about two years for neuropsychological testing at an independent clinic. Today the backlog is worse. Families of children who may have ADHD, a learning difference or another developmental concern routinely wait months to years for a pediatric neuropsychological evaluation. [FOUNDER: add a sourced wait-time figure here if you have one; otherwise keep this qualitative.]
+As a kid, our founder waited about two years for neuropsychological testing at an independent clinic. Today the backlog is worse. Families of children who may have ADHD, a learning difference or another developmental concern routinely wait months to years for a pediatric neuropsychological evaluation. For autism evaluations alone, the wait "commonly exceeds a year" (Braddock et al., 2024).
+
+Scoring is a known bottleneck in the research literature, too. A 2026 review of automated complex-figure scoring notes that "neuropsychological test administration and scoring are labor-intensive, and inter-rater reliability remains problematic" (Andersen et al., 2026). A 2024 Emory study traced the limited use of traditional complex-figure scoring in clinical research to "the extensive training and time burden needed to ensure scoring accuracy". A simplified scoring method cut scoring time by an average of 57% (Loring et al., 2024). Even trained raters agree well on total scores (reliability .85–.97), but on individual elements their reliability ranged "from poor (.14) to excellent (.96)" (Tupler et al., 1995). That element-level variability is exactly where an explained, per-element draft helps.
 
 Before building, the founder interviewed 49 neuropsychology and behavioral-health clinicians and practices. One bottleneck came up again and again: much of a clinician's week goes to work that isn't with the child. Scoring by hand is a big part of it. Take a complex-figure drawing, where a child copies a detailed line figure. Someone has to go element by element, judge whether each part is present, shaped correctly and in the right place, then add it up and write it down. The same happens for parent and teacher rating forms. The intake coordinator meanwhile chases missing forms and assembles a pre-assessment packet by hand.
 
@@ -192,6 +194,17 @@ We scored 30 held-out **synthetic** drawings (540 element ratings) that were nev
 The confidence gap (0.83 when right vs 0.61 when wrong) is what makes the ⚠️ flags useful: low-confidence elements are where the clinician should look first. The hardest elements are small details close to other strokes (E15 "Cross in small square", 57% exact; E08 "Small square", 67%). E08 is the element our clinician adjusted in the live demo.
 
 **These are synthetic drawings that we generated ourselves. The engine is not clinically validated.** The numbers show the pipeline works end to end and is internally consistent. They are not evidence of agreement with clinicians on real children's drawings.
+
+### How this compares to published work (context, not a head-to-head)
+
+Published automated scorers for the original Rey figure, tested on real drawings, report close agreement with trained raters. For example, one large study reports total-score mean absolute error of about 1.1 points, against about 2.15 for clinicians (Langer et al., as summarised by Andersen et al., 2026). The review concludes that "well-designed automated systems can achieve, and in some cases surpass, expert-level performance." Our results come from our own synthetic figure and drawings, so they are **not directly comparable**. They do suggest the approach is in a realistic range, and they show why we keep a clinician in the loop until we validate on real drawings.
+
+## References
+
+- Andersen SL, Lundervold AJ, Ronold EH. Automated versus human scoring of the Rey-Osterrieth Complex Figure Test: a rapid review. *Front. Psychiatry* 16:1746720 (published Jan 2026). https://doi.org/10.3389/fpsyt.2025.1746720
+- Braddock B, et al. Improving Access to Autism Evaluation (title shortened). *Mo Med* 2024;121(3):225–230. PMID 38854594.
+- Loring DW, et al. Simplifying Complex Figure scoring: Data from the Emory Healthy Brain Study and initial clinical validation. *J Int Neuropsychol Soc* 2024;30(10):992–997. https://doi.org/10.1017/S1355617724000584
+- Tupler LA, Welsh KA, Asare-Aboagye Y, Dawson DV. Reliability of the Rey-Osterrieth Complex Figure in use with memory-impaired patients. *J Clin Exp Neuropsychol* 1995;17(4):566–579. https://doi.org/10.1080/01688639508405146
 
 ## Challenges we ran into
 
