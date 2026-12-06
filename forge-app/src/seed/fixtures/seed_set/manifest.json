@@ -1,0 +1,494 @@
+[
+  {
+    "id": "FIX-0001",
+    "file": "FIX-0001.png",
+    "profile": "accurate",
+    "ground_truth": {
+      "per_element": [
+        {
+          "element_id": "E01",
+          "score": 2
+        },
+        {
+          "element_id": "E02",
+          "score": 2
+        },
+        {
+          "element_id": "E03",
+          "score": 2
+        },
+        {
+          "element_id": "E04",
+          "score": 2
+        },
+        {
+          "element_id": "E05",
+          "score": 2
+        },
+        {
+          "element_id": "E06",
+          "score": 2
+        },
+        {
+          "element_id": "E07",
+          "score": 2
+        },
+        {
+          "element_id": "E08",
+          "score": 2
+        },
+        {
+          "element_id": "E09",
+          "score": 2
+        },
+        {
+          "element_id": "E10",
+          "score": 2
+        },
+        {
+          "element_id": "E11",
+          "score": 2
+        },
+        {
+          "element_id": "E12",
+          "score": 2
+        },
+        {
+          "element_id": "E13",
+          "score": 2
+        },
+        {
+          "element_id": "E14",
+          "score": 2
+        },
+        {
+          "element_id": "E15",
+          "score": 2
+        },
+        {
+          "element_id": "E16",
+          "score": 2
+        },
+        {
+          "element_id": "E17",
+          "score": 2
+        },
+        {
+          "element_id": "E18",
+          "score": 2
+        }
+      ],
+      "total_score": 36
+    }
+  },
+  {
+    "id": "FIX-0002",
+    "file": "FIX-0002.png",
+    "profile": "typical",
+    "ground_truth": {
+      "per_element": [
+        {
+          "element_id": "E01",
+          "score": 2
+        },
+        {
+          "element_id": "E02",
+          "score": 2
+        },
+        {
+          "element_id": "E03",
+          "score": 2
+        },
+        {
+          "element_id": "E04",
+          "score": 2
+        },
+        {
+          "element_id": "E05",
+          "score": 2
+        },
+        {
+          "element_id": "E06",
+          "score": 2
+        },
+        {
+          "element_id": "E07",
+          "score": 2
+        },
+        {
+          "element_id": "E08",
+          "score": 2
+        },
+        {
+          "element_id": "E09",
+          "score": 1
+        },
+        {
+          "element_id": "E10",
+          "score": 2
+        },
+        {
+          "element_id": "E11",
+          "score": 2
+        },
+        {
+          "element_id": "E12",
+          "score": 2
+        },
+        {
+          "element_id": "E13",
+          "score": 2
+        },
+        {
+          "element_id": "E14",
+          "score": 2
+        },
+        {
+          "element_id": "E15",
+          "score": 2
+        },
+        {
+          "element_id": "E16",
+          "score": 1
+        },
+        {
+          "element_id": "E17",
+          "score": 0.5
+        },
+        {
+          "element_id": "E18",
+          "score": 2
+        }
+      ],
+      "total_score": 32.5
+    }
+  },
+  {
+    "id": "FIX-0003",
+    "file": "FIX-0003.png",
+    "profile": "omissions",
+    "ground_truth": {
+      "per_element": [
+        {
+          "element_id": "E01",
+          "score": 2
+        },
+        {
+          "element_id": "E02",
+          "score": 2
+        },
+        {
+          "element_id": "E03",
+          "score": 2
+        },
+        {
+          "element_id": "E04",
+          "score": 2
+        },
+        {
+          "element_id": "E05",
+          "score": 2
+        },
+        {
+          "element_id": "E06",
+          "score": 2
+        },
+        {
+          "element_id": "E07",
+          "score": 2
+        },
+        {
+          "element_id": "E08",
+          "score": 2
+        },
+        {
+          "element_id": "E09",
+          "score": 1
+        },
+        {
+          "element_id": "E10",
+          "score": 2
+        },
+        {
+          "element_id": "E11",
+          "score": 0
+        },
+        {
+          "element_id": "E12",
+          "score": 2
+        },
+        {
+          "element_id": "E13",
+          "score": 2
+        },
+        {
+          "element_id": "E14",
+          "score": 2
+        },
+        {
+          "element_id": "E15",
+          "score": 2
+        },
+        {
+          "element_id": "E16",
+          "score": 0
+        },
+        {
+          "element_id": "E17",
+          "score": 2
+        },
+        {
+          "element_id": "E18",
+          "score": 0
+        }
+      ],
+      "total_score": 29
+    }
+  },
+  {
+    "id": "FIX-0004",
+    "file": "FIX-0004.png",
+    "profile": "distorted",
+    "ground_truth": {
+      "per_element": [
+        {
+          "element_id": "E01",
+          "score": 2
+        },
+        {
+          "element_id": "E02",
+          "score": 1
+        },
+        {
+          "element_id": "E03",
+          "score": 2
+        },
+        {
+          "element_id": "E04",
+          "score": 2
+        },
+        {
+          "element_id": "E05",
+          "score": 1
+        },
+        {
+          "element_id": "E06",
+          "score": 0.5
+        },
+        {
+          "element_id": "E07",
+          "score": 2
+        },
+        {
+          "element_id": "E08",
+          "score": 2
+        },
+        {
+          "element_id": "E09",
+          "score": 2
+        },
+        {
+          "element_id": "E10",
+          "score": 1
+        },
+        {
+          "element_id": "E11",
+          "score": 2
+        },
+        {
+          "element_id": "E12",
+          "score": 2
+        },
+        {
+          "element_id": "E13",
+          "score": 1
+        },
+        {
+          "element_id": "E14",
+          "score": 2
+        },
+        {
+          "element_id": "E15",
+          "score": 2
+        },
+        {
+          "element_id": "E16",
+          "score": 2
+        },
+        {
+          "element_id": "E17",
+          "score": 2
+        },
+        {
+          "element_id": "E18",
+          "score": 2
+        }
+      ],
+      "total_score": 30.5
+    }
+  },
+  {
+    "id": "FIX-0005",
+    "file": "FIX-0005.png",
+    "profile": "planning-difficulty",
+    "ground_truth": {
+      "per_element": [
+        {
+          "element_id": "E01",
+          "score": 2
+        },
+        {
+          "element_id": "E02",
+          "score": 2
+        },
+        {
+          "element_id": "E03",
+          "score": 1
+        },
+        {
+          "element_id": "E04",
+          "score": 1
+        },
+        {
+          "element_id": "E05",
+          "score": 2
+        },
+        {
+          "element_id": "E06",
+          "score": 2
+        },
+        {
+          "element_id": "E07",
+          "score": 0.5
+        },
+        {
+          "element_id": "E08",
+          "score": 2
+        },
+        {
+          "element_id": "E09",
+          "score": 2
+        },
+        {
+          "element_id": "E10",
+          "score": 2
+        },
+        {
+          "element_id": "E11",
+          "score": 2
+        },
+        {
+          "element_id": "E12",
+          "score": 1
+        },
+        {
+          "element_id": "E13",
+          "score": 2
+        },
+        {
+          "element_id": "E14",
+          "score": 2
+        },
+        {
+          "element_id": "E15",
+          "score": 0
+        },
+        {
+          "element_id": "E16",
+          "score": 2
+        },
+        {
+          "element_id": "E17",
+          "score": 0
+        },
+        {
+          "element_id": "E18",
+          "score": 2
+        }
+      ],
+      "total_score": 27.5
+    }
+  },
+  {
+    "id": "FIX-0006",
+    "file": "FIX-0006.png",
+    "profile": "sparse",
+    "ground_truth": {
+      "per_element": [
+        {
+          "element_id": "E01",
+          "score": 2
+        },
+        {
+          "element_id": "E02",
+          "score": 2
+        },
+        {
+          "element_id": "E03",
+          "score": 2
+        },
+        {
+          "element_id": "E04",
+          "score": 2
+        },
+        {
+          "element_id": "E05",
+          "score": 2
+        },
+        {
+          "element_id": "E06",
+          "score": 0
+        },
+        {
+          "element_id": "E07",
+          "score": 0
+        },
+        {
+          "element_id": "E08",
+          "score": 2
+        },
+        {
+          "element_id": "E09",
+          "score": 2
+        },
+        {
+          "element_id": "E10",
+          "score": 0
+        },
+        {
+          "element_id": "E11",
+          "score": 0
+        },
+        {
+          "element_id": "E12",
+          "score": 0
+        },
+        {
+          "element_id": "E13",
+          "score": 1
+        },
+        {
+          "element_id": "E14",
+          "score": 2
+        },
+        {
+          "element_id": "E15",
+          "score": 0
+        },
+        {
+          "element_id": "E16",
+          "score": 2
+        },
+        {
+          "element_id": "E17",
+          "score": 2
+        },
+        {
+          "element_id": "E18",
+          "score": 0
+        }
+      ],
+      "total_score": 21
+    }
+  }
+]
