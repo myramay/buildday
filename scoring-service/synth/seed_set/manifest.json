@@ -1,0 +1,658 @@
+[
+ {
+  "id": "SYN-0001",
+  "file": "SYN-0001.png",
+  "profile": "complete",
+  "ground_truth": {
+   "per_element": [
+    {
+     "element_id": "E01",
+     "score": 2
+    },
+    {
+     "element_id": "E02",
+     "score": 2
+    },
+    {
+     "element_id": "E03",
+     "score": 2
+    },
+    {
+     "element_id": "E04",
+     "score": 2
+    },
+    {
+     "element_id": "E05",
+     "score": 2
+    },
+    {
+     "element_id": "E06",
+     "score": 2
+    },
+    {
+     "element_id": "E07",
+     "score": 2
+    },
+    {
+     "element_id": "E08",
+     "score": 2
+    },
+    {
+     "element_id": "E09",
+     "score": 2
+    },
+    {
+     "element_id": "E10",
+     "score": 2
+    },
+    {
+     "element_id": "E11",
+     "score": 2
+    },
+    {
+     "element_id": "E12",
+     "score": 2
+    },
+    {
+     "element_id": "E13",
+     "score": 2
+    },
+    {
+     "element_id": "E14",
+     "score": 2
+    },
+    {
+     "element_id": "E15",
+     "score": 2
+    },
+    {
+     "element_id": "E16",
+     "score": 2
+    },
+    {
+     "element_id": "E17",
+     "score": 2
+    },
+    {
+     "element_id": "E18",
+     "score": 2
+    }
+   ],
+   "total_score": 36.0
+  }
+ },
+ {
+  "id": "SYN-0002",
+  "file": "SYN-0002.png",
+  "profile": "typical",
+  "ground_truth": {
+   "per_element": [
+    {
+     "element_id": "E01",
+     "score": 2
+    },
+    {
+     "element_id": "E02",
+     "score": 2
+    },
+    {
+     "element_id": "E03",
+     "score": 2
+    },
+    {
+     "element_id": "E04",
+     "score": 2
+    },
+    {
+     "element_id": "E05",
+     "score": 2
+    },
+    {
+     "element_id": "E06",
+     "score": 0
+    },
+    {
+     "element_id": "E07",
+     "score": 0
+    },
+    {
+     "element_id": "E08",
+     "score": 0
+    },
+    {
+     "element_id": "E09",
+     "score": 0
+    },
+    {
+     "element_id": "E10",
+     "score": 2
+    },
+    {
+     "element_id": "E11",
+     "score": 2
+    },
+    {
+     "element_id": "E12",
+     "score": 1
+    },
+    {
+     "element_id": "E13",
+     "score": 1
+    },
+    {
+     "element_id": "E14",
+     "score": 1
+    },
+    {
+     "element_id": "E15",
+     "score": 1
+    },
+    {
+     "element_id": "E16",
+     "score": 1
+    },
+    {
+     "element_id": "E17",
+     "score": 0.5
+    },
+    {
+     "element_id": "E18",
+     "score": 2
+    }
+   ],
+   "total_score": 21.5
+  }
+ },
+ {
+  "id": "SYN-0003",
+  "file": "SYN-0003.png",
+  "profile": "typical",
+  "ground_truth": {
+   "per_element": [
+    {
+     "element_id": "E01",
+     "score": 2
+    },
+    {
+     "element_id": "E02",
+     "score": 2
+    },
+    {
+     "element_id": "E03",
+     "score": 2
+    },
+    {
+     "element_id": "E04",
+     "score": 2
+    },
+    {
+     "element_id": "E05",
+     "score": 1
+    },
+    {
+     "element_id": "E06",
+     "score": 1
+    },
+    {
+     "element_id": "E07",
+     "score": 0.5
+    },
+    {
+     "element_id": "E08",
+     "score": 1
+    },
+    {
+     "element_id": "E09",
+     "score": 1
+    },
+    {
+     "element_id": "E10",
+     "score": 2
+    },
+    {
+     "element_id": "E11",
+     "score": 0
+    },
+    {
+     "element_id": "E12",
+     "score": 0
+    },
+    {
+     "element_id": "E13",
+     "score": 0
+    },
+    {
+     "element_id": "E14",
+     "score": 0
+    },
+    {
+     "element_id": "E15",
+     "score": 0
+    },
+    {
+     "element_id": "E16",
+     "score": 2
+    },
+    {
+     "element_id": "E17",
+     "score": 0.5
+    },
+    {
+     "element_id": "E18",
+     "score": 2
+    }
+   ],
+   "total_score": 19.0
+  }
+ },
+ {
+  "id": "SYN-0004",
+  "file": "SYN-0004.png",
+  "profile": "distorted",
+  "ground_truth": {
+   "per_element": [
+    {
+     "element_id": "E01",
+     "score": 1
+    },
+    {
+     "element_id": "E02",
+     "score": 0.5
+    },
+    {
+     "element_id": "E03",
+     "score": 1
+    },
+    {
+     "element_id": "E04",
+     "score": 1
+    },
+    {
+     "element_id": "E05",
+     "score": 1
+    },
+    {
+     "element_id": "E06",
+     "score": 1
+    },
+    {
+     "element_id": "E07",
+     "score": 1
+    },
+    {
+     "element_id": "E08",
+     "score": 2
+    },
+    {
+     "element_id": "E09",
+     "score": 0.5
+    },
+    {
+     "element_id": "E10",
+     "score": 2
+    },
+    {
+     "element_id": "E11",
+     "score": 0
+    },
+    {
+     "element_id": "E12",
+     "score": 1
+    },
+    {
+     "element_id": "E13",
+     "score": 2
+    },
+    {
+     "element_id": "E14",
+     "score": 2
+    },
+    {
+     "element_id": "E15",
+     "score": 1
+    },
+    {
+     "element_id": "E16",
+     "score": 0.5
+    },
+    {
+     "element_id": "E17",
+     "score": 0
+    },
+    {
+     "element_id": "E18",
+     "score": 1
+    }
+   ],
+   "total_score": 18.5
+  }
+ },
+ {
+  "id": "SYN-0005",
+  "file": "SYN-0005.png",
+  "profile": "sparse",
+  "ground_truth": {
+   "per_element": [
+    {
+     "element_id": "E01",
+     "score": 2
+    },
+    {
+     "element_id": "E02",
+     "score": 0
+    },
+    {
+     "element_id": "E03",
+     "score": 0
+    },
+    {
+     "element_id": "E04",
+     "score": 2
+    },
+    {
+     "element_id": "E05",
+     "score": 1
+    },
+    {
+     "element_id": "E06",
+     "score": 2
+    },
+    {
+     "element_id": "E07",
+     "score": 2
+    },
+    {
+     "element_id": "E08",
+     "score": 0
+    },
+    {
+     "element_id": "E09",
+     "score": 0
+    },
+    {
+     "element_id": "E10",
+     "score": 2
+    },
+    {
+     "element_id": "E11",
+     "score": 2
+    },
+    {
+     "element_id": "E12",
+     "score": 0
+    },
+    {
+     "element_id": "E13",
+     "score": 2
+    },
+    {
+     "element_id": "E14",
+     "score": 1
+    },
+    {
+     "element_id": "E15",
+     "score": 2
+    },
+    {
+     "element_id": "E16",
+     "score": 0
+    },
+    {
+     "element_id": "E17",
+     "score": 2
+    },
+    {
+     "element_id": "E18",
+     "score": 0
+    }
+   ],
+   "total_score": 20.0
+  }
+ },
+ {
+  "id": "SYN-0006",
+  "file": "SYN-0006.png",
+  "profile": "faint",
+  "ground_truth": {
+   "per_element": [
+    {
+     "element_id": "E01",
+     "score": 2
+    },
+    {
+     "element_id": "E02",
+     "score": 2
+    },
+    {
+     "element_id": "E03",
+     "score": 1
+    },
+    {
+     "element_id": "E04",
+     "score": 0
+    },
+    {
+     "element_id": "E05",
+     "score": 1
+    },
+    {
+     "element_id": "E06",
+     "score": 2
+    },
+    {
+     "element_id": "E07",
+     "score": 2
+    },
+    {
+     "element_id": "E08",
+     "score": 1
+    },
+    {
+     "element_id": "E09",
+     "score": 2
+    },
+    {
+     "element_id": "E10",
+     "score": 1
+    },
+    {
+     "element_id": "E11",
+     "score": 2
+    },
+    {
+     "element_id": "E12",
+     "score": 2
+    },
+    {
+     "element_id": "E13",
+     "score": 2
+    },
+    {
+     "element_id": "E14",
+     "score": 0.5
+    },
+    {
+     "element_id": "E15",
+     "score": 2
+    },
+    {
+     "element_id": "E16",
+     "score": 1
+    },
+    {
+     "element_id": "E17",
+     "score": 1
+    },
+    {
+     "element_id": "E18",
+     "score": 2
+    }
+   ],
+   "total_score": 26.5
+  }
+ },
+ {
+  "id": "SYN-0007",
+  "file": "SYN-0007.png",
+  "profile": "typical",
+  "ground_truth": {
+   "per_element": [
+    {
+     "element_id": "E01",
+     "score": 1
+    },
+    {
+     "element_id": "E02",
+     "score": 2
+    },
+    {
+     "element_id": "E03",
+     "score": 2
+    },
+    {
+     "element_id": "E04",
+     "score": 2
+    },
+    {
+     "element_id": "E05",
+     "score": 0
+    },
+    {
+     "element_id": "E06",
+     "score": 0
+    },
+    {
+     "element_id": "E07",
+     "score": 1
+    },
+    {
+     "element_id": "E08",
+     "score": 1
+    },
+    {
+     "element_id": "E09",
+     "score": 1
+    },
+    {
+     "element_id": "E10",
+     "score": 0
+    },
+    {
+     "element_id": "E11",
+     "score": 2
+    },
+    {
+     "element_id": "E12",
+     "score": 1
+    },
+    {
+     "element_id": "E13",
+     "score": 2
+    },
+    {
+     "element_id": "E14",
+     "score": 2
+    },
+    {
+     "element_id": "E15",
+     "score": 0
+    },
+    {
+     "element_id": "E16",
+     "score": 2
+    },
+    {
+     "element_id": "E17",
+     "score": 2
+    },
+    {
+     "element_id": "E18",
+     "score": 2
+    }
+   ],
+   "total_score": 23.0
+  }
+ },
+ {
+  "id": "SYN-0008",
+  "file": "SYN-0008.png",
+  "profile": "distorted",
+  "ground_truth": {
+   "per_element": [
+    {
+     "element_id": "E01",
+     "score": 1
+    },
+    {
+     "element_id": "E02",
+     "score": 1
+    },
+    {
+     "element_id": "E03",
+     "score": 1
+    },
+    {
+     "element_id": "E04",
+     "score": 1
+    },
+    {
+     "element_id": "E05",
+     "score": 1
+    },
+    {
+     "element_id": "E06",
+     "score": 0
+    },
+    {
+     "element_id": "E07",
+     "score": 1
+    },
+    {
+     "element_id": "E08",
+     "score": 0
+    },
+    {
+     "element_id": "E09",
+     "score": 0
+    },
+    {
+     "element_id": "E10",
+     "score": 0.5
+    },
+    {
+     "element_id": "E11",
+     "score": 1
+    },
+    {
+     "element_id": "E12",
+     "score": 1
+    },
+    {
+     "element_id": "E13",
+     "score": 1
+    },
+    {
+     "element_id": "E14",
+     "score": 0.5
+    },
+    {
+     "element_id": "E15",
+     "score": 1
+    },
+    {
+     "element_id": "E16",
+     "score": 1
+    },
+    {
+     "element_id": "E17",
+     "score": 0.5
+    },
+    {
+     "element_id": "E18",
+     "score": 1
+    }
+   ],
+   "total_score": 13.5
+  }
+ }
+]

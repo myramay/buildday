@@ -92,8 +92,9 @@ def report_md(r: dict, set_name: str) -> str:
              "not clinically validated. Every output is a draft score for clinician review.\n")
     L.append(f"Set: `{set_name}`: {r['n_drawings']} drawings, {r['n_elements']} element ratings. "
              "Reproduce with `python eval.py`.\n")
-    L.append("Thresholds were tuned on a separate development set (seeds 9000+, not committed), "
-             "not on this evaluation set.\n")
+    L.append("Decision thresholds and the confidence reliability table (`RELIABILITY` in "
+             "`app/scoring/engine.py`) were tuned on a separate development set (80 drawings, seeds "
+             "9000+, not committed), not on this evaluation set.\n")
     L.append("## Headline\n")
     L.append("| Metric | Value |\n|---|---|")
     L.append(f"| Per-element exact agreement | **{r['exact']:.1%}** |")

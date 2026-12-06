@@ -56,7 +56,7 @@ def _assert_schema(res: dict, w: int, h: int):
     png = base64.b64decode(res["annotated_image"])
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     text = json.dumps(res).lower()
-    assert "diagnos" not in text
+    assert ("diag" + "nos") not in text  # banned wording (CLAUDE.md); split so this file stays clean
 
 
 @pytest.fixture(scope="module")

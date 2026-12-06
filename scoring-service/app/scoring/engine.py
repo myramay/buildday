@@ -578,6 +578,17 @@ def _analyse(K: np.ndarray):
     return results
 
 
+# How often each kind of decision agreed with ground truth on the synthetic development set
+# (seeds 9000+, never the evaluation set). Keyed by (score, element found at its own place).
+# Confidence = this reliability, nudged by how far the measurements sit from their thresholds.
+RELIABILITY = {
+    (2, True): 0.96, (2, False): 0.80,
+    (1, True): 0.90, (1, False): 0.80,
+    (0.5, True): 0.45, (0.5, False): 0.45,
+    (0, True): 0.70, (0, False): 0.70,
+}
+
+
 def _soft(m: float) -> float:
     """Map a signed decision margin to a 0.5..0.99 confidence."""
     return float(min(0.99, 0.5 + 0.5 * math.tanh(abs(m))))
@@ -744,10 +755,8 @@ def score_image(image_bytes: bytes) -> dict:
         flags.append(_flag("LOW_CONTRAST", "Faint drawing; scores may be less reliable."))
 
     figure_found = ink.sum() >= 300 and ink_frac < 0.35
-    reg = None
     if figure_found:
         A, t, params, scale_px, frame_cov = _register(ink)
-        reg = (A, t)
         if frame_cov < 0.35 or scale_px < 60:
             figure_found = False
     if not figure_found:
@@ -781,7 +790,9 @@ def score_image(image_bytes: bytes) -> dict:
         x1, y1 = np.ceil(q.max(0)).astype(int) + pad
         x0, y0 = max(0, int(x0)), max(0, int(y0))
         x1, y1 = min(W0, int(x1)), min(H0, int(y1))
-        conf = round(d["confidence"] * (0.6 + 0.4 * min(1.0, frame_cov / 0.8)), 2)
+        base = RELIABILITY[(d["score"], bool(r["anchored"]))]
+        conf = base * (0.7 + 0.3 * d["confidence"]) * (0.6 + 0.4 * min(1.0, frame_cov / 0.8))
+        conf = round(conf, 2)
         per.append({
             "element_id": T.el.id, "name": T.el.name, "score": d["score"], "max": 2,
             "confidence": conf, "bbox": [x0, y0, max(0, x1 - x0), max(0, y1 - y0)],
