@@ -251,6 +251,7 @@ function renderGallery() {
 async function pickSample(s) {
   state.active = s;
   renderGallery();
+  $("gallery").querySelector(".thumb.active")?.scrollIntoView({ block: "nearest" });
   const blob = await (await fetch(`/samples/${s.set}/${s.file}`)).blob();
   score(blob, s.id, s.truth, s.profile);
 }
