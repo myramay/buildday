@@ -464,25 +464,25 @@ const ReviewForm = ({ state, onSaved, prefill, onCancelRevise, history }) => {
       <FlagList flags={draft.score.flags} />
 
       <Card>
-      <Stack space="space.150">
-        <CardTitle
-          title="Per-element review"
-          description={`Accept, adjust or reject each of the ${elements.length} rubric elements.`}
-          after={
-            <Button appearance="subtle" iconBefore="check" isDisabled={allDecided} onClick={acceptRemaining}>
-              Accept all remaining
-            </Button>
-          }
-        />
-        {lowCount ? (
-          <SectionMessage appearance="warning">
-            <Text>
-              {`${lowCount} element${lowCount === 1 ? '' : 's'} scored with low confidence (below ${pct(LOW_CONFIDENCE)}). Highlighted rows deserve a closer look.`}
-            </Text>
-          </SectionMessage>
-        ) : null}
-        <DynamicTable head={head} rows={rows} rowsPerPage={elements.length} label="Per-element draft scores" />
-      </Stack>
+        <Stack space="space.150">
+          <CardTitle
+            title="Per-element review"
+            description={`Accept, adjust or reject each of the ${elements.length} rubric elements.`}
+            after={
+              <Button appearance="subtle" iconBefore="check" isDisabled={allDecided} onClick={acceptRemaining}>
+                Accept all remaining
+              </Button>
+            }
+          />
+          {lowCount ? (
+            <SectionMessage appearance="warning">
+              <Text>
+                {`${lowCount} element${lowCount === 1 ? '' : 's'} scored with low confidence (below ${pct(LOW_CONFIDENCE)}). Highlighted rows deserve a closer look.`}
+              </Text>
+            </SectionMessage>
+          ) : null}
+          <DynamicTable head={head} rows={rows} rowsPerPage={elements.length} label="Per-element draft scores" />
+        </Stack>
       </Card>
 
       {error ? (
@@ -575,56 +575,56 @@ const ReviewSummary = ({ state, onRevise }) => {
       </SectionMessage>
 
       <Card>
-      <Stack space="space.200">
-      <CardTitle title="Review summary" description="What the clinician recorded against the agent draft." />
-      <Inline space="space.150" shouldWrap>
-        <ScoreTile label="Agent draft total" value={`${formatScore(r.agentTotal)} / ${MAX_TOTAL}`} />
-        <ScoreTile label="Final total" value={rejected ? '—' : `${formatScore(r.finalTotal)} / ${MAX_TOTAL}`} hint={rejected ? 'Scored manually' : null} />
-        <ScoreTile label="Agreement" value={rejected ? '—' : `${unchanged} / ${r.elements.length}`} hint={rejected ? null : 'elements accepted unchanged'} />
-        <Box xcss={tileStyle}>
-          <Stack space="space.050">
-            <Text size="small" color="color.text.subtlest">Decision</Text>
-            <Lozenge appearance={d.appearance} isBold>{d.text}</Lozenge>
-          </Stack>
-        </Box>
-      </Inline>
-      {!rejected && r.elements.length ? (
-        <ProgressBar
-          value={unchanged / r.elements.length}
-          appearance="success"
-          ariaLabel={`${unchanged} of ${r.elements.length} elements accepted unchanged`}
-        />
-      ) : null}
-      </Stack>
+        <Stack space="space.200">
+          <CardTitle title="Review summary" description="What the clinician recorded against the agent draft." />
+          <Inline space="space.150" shouldWrap>
+            <ScoreTile label="Agent draft total" value={`${formatScore(r.agentTotal)} / ${MAX_TOTAL}`} />
+            <ScoreTile label="Final total" value={rejected ? '—' : `${formatScore(r.finalTotal)} / ${MAX_TOTAL}`} hint={rejected ? 'Scored manually' : null} />
+            <ScoreTile label="Agreement" value={rejected ? '—' : `${unchanged} / ${r.elements.length}`} hint={rejected ? null : 'elements accepted unchanged'} />
+            <Box xcss={tileStyle}>
+              <Stack space="space.050">
+                <Text size="small" weight="medium" color="color.text.subtlest">Decision</Text>
+                <Lozenge appearance={d.appearance} isBold>{d.text}</Lozenge>
+              </Stack>
+            </Box>
+          </Inline>
+          {!rejected && r.elements.length ? (
+            <ProgressBar
+              value={unchanged / r.elements.length}
+              appearance="success"
+              ariaLabel={`${unchanged} of ${r.elements.length} elements accepted unchanged`}
+            />
+          ) : null}
+        </Stack>
       </Card>
 
       {!rejected && changed.length ? (
         <Card>
-        <Stack space="space.150">
-          <CardTitle title="Changes from the agent draft" description="Elements where the clinician's final score differs from the agent's." />
-          <DynamicTable
-            head={{
-              cells: [
-                { key: 'element', content: 'Element' },
-                { key: 'action', content: 'Action' },
-                { key: 'agent', content: 'Agent' },
-                { key: 'final', content: 'Final' },
-                { key: 'comment', content: 'Reason' },
-              ],
-            }}
-            rows={changed.map((e) => ({
-              key: e.element_id,
-              cells: [
-                { key: 'element', content: `${e.element_id} ${e.name}` },
-                { key: 'action', content: <Lozenge appearance={e.action === 'reject' ? 'removed' : 'inprogress'}>{ACTION_LABEL[e.action]}</Lozenge> },
-                { key: 'agent', content: formatScore(e.agent_score) },
-                { key: 'final', content: <Text weight="semibold">{formatScore(e.final_score)}</Text> },
-                { key: 'comment', content: e.comment || '—' },
-              ],
-            }))}
-            label="Elements changed by the clinician"
-          />
-        </Stack>
+          <Stack space="space.150">
+            <CardTitle title="Changes from the agent draft" description="Elements where the clinician's final score differs from the agent's." />
+            <DynamicTable
+              head={{
+                cells: [
+                  { key: 'element', content: 'Element' },
+                  { key: 'action', content: 'Action' },
+                  { key: 'agent', content: 'Agent' },
+                  { key: 'final', content: 'Final' },
+                  { key: 'comment', content: 'Reason' },
+                ],
+              }}
+              rows={changed.map((e) => ({
+                key: e.element_id,
+                cells: [
+                  { key: 'element', content: `${e.element_id} ${e.name}` },
+                  { key: 'action', content: <Lozenge appearance={e.action === 'reject' ? 'removed' : 'inprogress'}>{ACTION_LABEL[e.action]}</Lozenge> },
+                  { key: 'agent', content: formatScore(e.agent_score) },
+                  { key: 'final', content: <Text weight="semibold">{formatScore(e.final_score)}</Text> },
+                  { key: 'comment', content: e.comment || '—' },
+                ],
+              }))}
+              label="Elements changed by the clinician"
+            />
+          </Stack>
         </Card>
       ) : null}
 
