@@ -1,0 +1,33 @@
+# Workstream C (review panel + agreement dashboard). The lead merges this into forge-app/manifest.yml.
+# Handler: `export { reviewHandler } from './review';` in src/index.js → handler index.reviewHandler.
+modules:
+  jira:issuePanel:
+    - key: constellate-review-panel
+      resource: review-panel
+      resolver:
+        function: review-resolver
+      render: native
+      title: Constellate Review
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      viewportSize: xlarge
+  jira:globalPage:
+    - key: constellate-dashboard
+      resource: dashboard
+      resolver:
+        function: review-resolver
+      render: native
+      title: Constellate — Scoring Agreement
+  function:
+    - key: review-resolver
+      handler: index.reviewHandler
+resources:
+  - key: review-panel
+    path: src/review/frontend/index.jsx
+  - key: dashboard
+    path: src/dashboard/frontend/index.jsx
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
