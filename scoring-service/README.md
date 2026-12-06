@@ -55,8 +55,8 @@ Thresholds were tuned on a separate development set (`python -m synth.generate -
 
 ## Run locally
 
-Use any Python 3.11 environment with `requirements.txt` installed (on the founder's machine:
-`PY=/Users/myraclark/seen_v0/scoring-service/.venv/bin/python`).
+Use any Python 3.11 environment with `requirements.txt` installed (for example a virtualenv at
+`scoring-service/.venv`, with `PY=.venv/bin/python` from inside `scoring-service/`).
 
 ```bash
 cd scoring-service

@@ -6,7 +6,7 @@ Forge UI Kit (`render: native`). Built against `docs/contracts.md` §4, §5 and 
 |---|---|
 | Issue panel `constellate-review-panel` ("Constellate Review") | `forge-app/src/review/frontend/index.jsx` (resource `review-panel`) |
 | Global page `constellate-dashboard` ("Constellate — Scoring Agreement") | `forge-app/src/dashboard/frontend/index.jsx` (resource `dashboard`) |
-| Resolver, function `review-resolver` | `forge-app/src/review/resolver.js`, exported as `reviewHandler` from `forge-app/src/review/index.js` |
+| Resolvers, functions `review-resolver` (panel) and `dashboard-resolver` (global page) | `forge-app/src/review/resolver.js`, exported as `reviewHandler` and `dashboardHandler` from `forge-app/src/review/index.js` |
 | Pure logic: validation, record building, comment ADF | `forge-app/src/review/logic.js` |
 | Pure dashboard aggregation and formatters | `forge-app/src/review/metrics.js` |
 | Manifest part | `forge-app/manifest-parts/review.yml` |
@@ -17,18 +17,17 @@ Forge UI Kit (`render: native`). Built against `docs/contracts.md` §4, §5 and 
 | Key | Payload | Returns |
 |---|---|---|
 | `getReviewState` | `{issueKey}` | `{ok, issue:{id,key,summary,status:{name,category},caseKey}, currentUser, isScoreItem, draft, annotatedImage:{status, dataUri?, attachmentId, filename, href}, existingReview}` |
-| `saveReview` | `{issueKey, runId, decision:'rejected'\|'reviewed', comment?, elements:[{element_id, action, final_score, comment}]}` | `{ok, record, summary, transition:{attempted, ok, status, available, actor}, commentPosted}` |
-| `getDashboard` | `{includeSeed}` (default `true`) | `{ok, generatedAt, metrics}`. The shape of `metrics` is documented in `metrics.js`. |
+| `saveReview` | `{issueKey, runId, decision:'rejected'\|'reviewed', comment?, elements:[{element_id, action, final_score, comment}]}` | `{ok, record, summary, transition:{attempted, ok, status, available, actor, error}, commentPosted}` |
+| `getDashboard` (only on `dashboard-resolver`) | `{includeSeed}` (default `true`) | `{ok, generatedAt, metrics}`. The shape of `metrics` is documented in `metrics.js`. |
 
 Errors come back as `{ok:false, error:{code, message, details?}}`, so the UI can always show a message. The resolver does not throw to the bridge.
 
 ### Trust and attribution
-- **Issue key.** The issue key is taken from `context.extension.issue.key`, which Forge signs. If the client sends a different key, the request is refused with `ISSUE_MISMATCH`.
+- **Issue key.** The issue key is taken only from `context.extension.issue.key`, which Forge signs. Without it (for example from a global page) the call is refused with `NO_ISSUE`; a different client key is refused with `ISSUE_MISMATCH`. The dashboard has its own resolver that exposes only `getDashboard`.
 - **Reviewer.** `reviewerAccountId` is always `context.accountId`. Any reviewer value in the input is ignored, and a unit test covers this.
 - **Reads** use `asApp`: the issue, the `constellate.draftScore` property and the attachment download.
 - **Clinician actions** use `asUser`: the transition to `Scored` (via the shared `transitionToFirst` with `STATUS.scored`) and the summary comment.
-  - The app falls back to `asApp` if the user call throws (for example, user consent not yet granted), returns 401/403, or finds no transitions.
-  - The actor that was used is returned as `transition.actor`.
+  - There is no fallback to `asApp`: a permission denial (401/403, or no transition available to this user) is returned to the panel as `transition.error` / `transition.available` and shown to the clinician. The review record itself is still saved.
 - **Stale drafts.** `saveReview` refuses with `STALE_DRAFT` when the panel's `runId` no longer matches the stored draft, because the agent re-ran while the clinician was reviewing.
 
 ### Validation (`logic.js`)
