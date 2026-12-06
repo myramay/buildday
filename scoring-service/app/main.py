@@ -34,3 +34,11 @@ try:
     app.include_router(agent_router)
 except ImportError:  # pragma: no cover
     pass
+
+# Public landing page (built from docs/site/). Included last; it adds no catch-all route.
+try:
+    from app.site.router import router as site_router
+
+    app.include_router(site_router)
+except ImportError:  # pragma: no cover
+    pass
