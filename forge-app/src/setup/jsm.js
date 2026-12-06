@@ -100,6 +100,8 @@ export async function ensureJsm({ accountId, casesProjectKey }) {
       } else {
         const res = await jira(route`/rest/servicedeskapi/servicedesk/${desk.id}/requesttype`, {
           method: 'POST',
+          // The JSM request-type create endpoint is marked experimental and returns 412 without this opt-in header.
+          headers: { 'X-ExperimentalApi': 'opt-in' },
           body: {
             name: REQUEST_TYPE_NAME,
             description: 'Synthetic evaluation referral for the Constellate demo.',
