@@ -15,7 +15,7 @@ import {
   isScoreItem,
   summaryLine,
 } from './logic.js';
-import { computeMetrics } from './metrics.js';
+import { CHECK_FIRST, computeElementHistory, computeMetrics } from './metrics.js';
 
 const MAX_IMAGE_BYTES = 3.5 * 1024 * 1024; // keep the invoke response well under the 5 MB payload limit
 const ISSUE_FIELDS = 'summary,labels,status,parent,attachment';
@@ -218,10 +218,42 @@ export async function getDashboard({ payload }) {
   }
 }
 
+/**
+ * Read the work item as the signed-in clinician (no app fallback): the "Check these first" history is
+ * only served to someone who can see this work item themselves. 401/403 surfaces as FORBIDDEN.
+ */
+async function fetchIssueAsUser(issueKey) {
+  const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueKey}?fields=labels`);
+  if (res.status === 401 || res.status === 403) {
+    throw new PanelError('FORBIDDEN', `You do not have permission to view ${issueKey}.`);
+  }
+  if (res.status === 404) throw new PanelError('NOT_FOUND', `Work item ${issueKey} was not found.`);
+  if (!res.ok) throw new PanelError('JIRA_ERROR', `Could not load ${issueKey} (HTTP ${res.status}).`);
+  return res.json();
+}
+
+/**
+ * Per-element review history for the "Check these first" guidance in the panel. Aggregate stats only
+ * (app storage), computed over every stored review record except this work item's own.
+ */
+export async function getElementHistory({ payload, context }) {
+  try {
+    const issueKey = trustedIssueKey(payload, context);
+    if (!context?.accountId) throw new PanelError('NO_USER', 'Sign in to Jira to see review history.');
+    const issue = await fetchIssueAsUser(issueKey);
+    const records = await loadAllReviews();
+    const history = computeElementHistory(records, { excludeIssueId: issue.id, excludeIssueKey: issue.key || issueKey });
+    return { ok: true, generatedAt: new Date().toISOString(), thresholds: { ...CHECK_FIRST }, history };
+  } catch (e) {
+    return toErrorResult(e);
+  }
+}
+
 // Issue panel resolver (function `review-resolver`): issue-scoped calls only.
 const resolver = new Resolver();
 resolver.define('getReviewState', getReviewState);
 resolver.define('saveReview', saveReview);
+resolver.define('getElementHistory', getElementHistory);
 export const definitions = resolver.getDefinitions();
 
 // Dashboard resolver (function `dashboard-resolver`): aggregate metrics only, no issue access.
