@@ -75,6 +75,10 @@ remotes:
     operations:
       - compute
       - storage
+    # The service caches per-site model weights (learned from review scores) and agent task status.
+    # Drawings are processed, not stored; no account IDs or names are kept. Hence no in-scope end-user data.
+    storage:
+      inScopeEUD: false
 
 resources:
   - key: agent-resources
