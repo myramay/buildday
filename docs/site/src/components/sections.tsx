@@ -71,21 +71,21 @@ export function Hero() {
             href={JUDGE_GUIDE_URL}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs transition-colors hover:text-foreground"
+            className="group inline-flex items-center gap-2 rounded-full border bg-white px-3 py-1 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-muted"
           >
-            <span className="rounded-full bg-gradient-to-r from-indigo-accent to-teal-accent px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+            <span className="rounded-full bg-foreground px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
               Codegeist 2026
             </span>
             Apps for Specialized Industries
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
           </a>
 
-          <h1 className="mt-6 max-w-4xl text-[2.4rem] leading-[1.06] font-semibold tracking-[-0.035em] text-balance sm:text-6xl lg:text-[4rem]">
-            Assign the first-pass score to an AI teammate.{" "}
-            <span className="text-gradient">Clinicians review, not re-score.</span>
+          <h1 className="mt-6 max-w-5xl font-serif text-[2.4rem] leading-[1.08] font-medium tracking-[-0.015em] text-foreground text-balance sm:text-[3.4rem] lg:text-[3.9rem]">
+            Assign the first&#8209;pass score to an AI teammate.{" "}
+            Clinicians review, not re-score.
           </h1>
 
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-pretty text-foreground sm:text-lg">
             Constellate is a Forge app for pediatric evaluation teams. Assign a complex-figure work item in Jira to the
             Constellate Scoring Agent, a Rovo agent, and it posts an explained{" "}
             <b className="font-semibold text-foreground">draft score for clinician review</b>: per-element scores,
@@ -114,7 +114,7 @@ export function Hero() {
               </Button>
             )}
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">
+          <p className="mt-4 text-xs text-foreground">
             Jira · Jira Service Management · Confluence · Rovo — synthetic demo data only
           </p>
         </div>
