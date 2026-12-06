@@ -8,7 +8,7 @@
 
 import { kvs } from '@forge/kvs';
 import { setIssueProperty } from '../shared/jira.js';
-import { CHILD_ITEMS, LABELS, PROPS, KVS, PROJECT_KEY_DEFAULT } from '../shared/constants.js';
+import { CHILD_ITEMS, RECALL_ITEMS, LABELS, PROPS, KVS, PROJECT_KEY_DEFAULT } from '../shared/constants.js';
 import { INTAKE_PROPS, INTAKE_KVS, LINK_TYPE_NAME, caseSummary } from './config.js';
 import {
   adfToText,
@@ -120,7 +120,7 @@ export async function createCaseFromReferral(opts = {}) {
 
   // 3. Child items (sequential: keeps ordering stable and stays well inside the 25 s budget)
   const children = {};
-  for (const item of CHILD_ITEMS) {
+  for (const item of [...CHILD_ITEMS, ...RECALL_ITEMS]) {
     try {
       children[item.kind] = await createIssue({
         project: { key: projectKey },
@@ -147,7 +147,7 @@ export async function createCaseFromReferral(opts = {}) {
   }
 
   // 5. Comment on the case
-  const childList = CHILD_ITEMS.map((i) => `${children[i.kind]?.key || '(not created)'} — ${i.summary(childRef)}`);
+  const childList = [...CHILD_ITEMS, ...RECALL_ITEMS].map((i) => `${children[i.kind]?.key || '(not created)'} — ${i.summary(childRef)}`);
   await addComment(
     caseKey,
     textToAdf(

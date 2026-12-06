@@ -35,6 +35,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from app.contracts import MAX_TOTAL, RUBRIC_VERSION, SYNTHETIC_NOTICE
+from app.scoring import learned
 from app.scoring.figure import ELEMENTS, RECT_H, RECT_W, densify
 
 FIGURE_NAME = "Constellate Complex Figure (Rey-Osterrieth-style, original design)"
@@ -76,6 +77,7 @@ class _Template:
     major_parts: list
     center: np.ndarray
     obin: np.ndarray          # (n,) stroke-direction bin of each point
+    tan: np.ndarray           # (n,2) unit stroke direction of each point (for rotated/stretched fits)
 
 
 def _to_canvas(p: np.ndarray) -> np.ndarray:
@@ -89,7 +91,7 @@ def _build_templates() -> list[_Template]:
         if el.id == "E01":  # treat the four sides as separate parts
             c = strokes[0]
             strokes = [c[i:i + 2] for i in range(4)]
-        pts, pid, major, ob = [], [], [], []
+        pts, pid, major, ob, tn = [], [], [], [], []
         for i, s in enumerate(strokes):
             d = densify(s, 2.0 / U)
             pts.append(d)
@@ -97,15 +99,17 @@ def _build_templates() -> list[_Template]:
             tang = np.gradient(d, axis=0) if len(d) > 1 else np.array([[1.0, 0.0]])
             ang = np.degrees(np.arctan2(tang[:, 1], tang[:, 0])) % 180
             ob.append(np.floor(ang / (180 / NBINS)).astype(int) % NBINS)
+            tn.append(tang / (np.linalg.norm(tang, axis=1, keepdims=True) + 1e-12))
             if np.linalg.norm(np.diff(s, axis=0), axis=1).sum() >= 0.05:
                 major.append(i)
         P = _to_canvas(np.vstack(pts))
         ids = np.concatenate(pid)
         obin = np.concatenate(ob)
+        tan = np.vstack(tn)
         if len(P) > 220:
             idx = np.linspace(0, len(P) - 1, 220).astype(int)
-            P, ids, obin = P[idx], ids[idx], obin[idx]
-        out.append(_Template(el, P, ids, len(strokes), major, _to_canvas(el.center), obin))
+            P, ids, obin, tan = P[idx], ids[idx], obin[idx], tan[idx]
+        out.append(_Template(el, P, ids, len(strokes), major, _to_canvas(el.center), obin, tan))
     return out
 
 
@@ -321,10 +325,15 @@ def _sample(arr, P, default):
     return out
 
 
-def _band(tpl: _Template, radius_px: float, shift=(0, 0), scale=1.0) -> np.ndarray:
+def _apply(v: np.ndarray, mat) -> np.ndarray:
+    """Apply an optional 2x2 rotation/stretch to row vectors (identity when mat is None)."""
+    return v if mat is None else v @ np.asarray(mat).T
+
+
+def _band(tpl: _Template, radius_px: float, shift=(0, 0), scale=1.0, mat=None) -> np.ndarray:
     m = np.zeros((CAN_H, CAN_W), np.uint8)
     for s in tpl.el.strokes:
-        P = tpl.center + scale * (_to_canvas(s) - tpl.center) + np.array(shift)
+        P = tpl.center + scale * _apply(_to_canvas(s) - tpl.center, mat) + np.array(shift)
         cv2.polylines(m, [np.round(P).astype(np.int32)], False, 1, max(1, int(2 * radius_px)))
     return m
 
@@ -403,18 +412,18 @@ def _search(T: _Template, dts, shifts, scales, excl=None, tol_u=TOL, center_shif
     return best
 
 
-def _fit_pts(T: _Template, shift, scale) -> np.ndarray:
-    return T.center + scale * (T.pts - T.center) + np.asarray(shift)
+def _fit_pts(T: _Template, shift, scale, mat=None) -> np.ndarray:
+    return T.center + scale * _apply(T.pts - T.center, mat) + np.asarray(shift)
 
 
-def _component_precision(avail: np.ndarray, T: _Template, shift, scale) -> float:
+def _component_precision(avail: np.ndarray, T: _Template, shift, scale, mat=None) -> float:
     """Of the ink strokes this fit touches, how much does the fit explain?
 
     Low when the template only overlaps part of a larger stroke that belongs
     to something else (e.g. a wave template lying on a long straight line).
     """
     tol = TOL * U
-    Qf = _fit_pts(T, shift, scale)
+    Qf = _fit_pts(T, shift, scale, mat)
     m = 0.22 * U
     x0, y0 = np.floor(Qf.min(0) - m).astype(int)
     x1, y1 = np.ceil(Qf.max(0) + m).astype(int)
@@ -422,7 +431,7 @@ def _component_precision(avail: np.ndarray, T: _Template, shift, scale) -> float
     if x1 <= x0 or y1 <= y0:
         return 0.0
     roi = avail[y0:y1, x0:x1]
-    band = _band(T, tol + 2, shift, scale)[y0:y1, x0:x1]
+    band = _band(T, tol + 2, shift, scale, mat)[y0:y1, x0:x1]
     n, lab = cv2.connectedComponents(roi, connectivity=8)
     touched = np.unique(lab[(band > 0) & (roi > 0)])
     touched = touched[touched > 0]
@@ -432,15 +441,15 @@ def _component_precision(avail: np.ndarray, T: _Template, shift, scale) -> float
     return float((sel & (band > 0)).sum() / max(1, sel.sum()))
 
 
-def _line_mask(T: _Template, shift=(0.0, 0.0), scale=1.0) -> np.ndarray:
+def _line_mask(T: _Template, shift=(0.0, 0.0), scale=1.0, mat=None) -> np.ndarray:
     m = np.zeros((CAN_H, CAN_W), np.uint8)
     for st in T.el.strokes:
-        P = T.center + scale * (_to_canvas(st) - T.center) + np.asarray(shift)
+        P = T.center + scale * _apply(_to_canvas(st) - T.center, mat) + np.asarray(shift)
         cv2.polylines(m, [np.round(P).astype(np.int32)], False, 1, 1)
     return m
 
 
-def _ink_precision(ink: np.ndarray, T: _Template, shift, scale, d_other=None) -> float:
+def _ink_precision(ink: np.ndarray, T: _Template, shift, scale, d_other=None, mat=None) -> float:
     """Share of the ink near the fitted template that lies tightly on it.
 
     The complement of coverage: stretched, rotated or over-drawn shapes leave
@@ -448,14 +457,14 @@ def _ink_precision(ink: np.ndarray, T: _Template, shift, scale, d_other=None) ->
     Ink that is closer to another (anchored) element's template is ignored.
     """
     tol = TOL * U
-    Qf = _fit_pts(T, shift, scale)
+    Qf = _fit_pts(T, shift, scale, mat)
     m = 2 * tol
     x0, y0 = np.floor(Qf.min(0) - m).astype(int)
     x1, y1 = np.ceil(Qf.max(0) + m).astype(int)
     x0, y0, x1, y1 = max(0, x0), max(0, y0), min(CAN_W, x1), min(CAN_H, y1)
     if x1 <= x0 or y1 <= y0:
         return 1.0
-    line = _line_mask(T, shift, scale)
+    line = _line_mask(T, shift, scale, mat)
     d = cv2.distanceTransform(1 - line[y0:y1, x0:x1], cv2.DIST_L2, 3)
     near = (ink[y0:y1, x0:x1] > 0) & (d <= m)
     if d_other is not None:
@@ -503,6 +512,86 @@ def _finish(T: _Template, dts, best, avail, excl, anchored: bool, d_other=None, 
 
 def _is_candidate(best, comp) -> bool:
     return best["recall"] >= PRESENT_RECALL and comp >= PRESENT_PRECISION
+
+
+# ------------------------------------------------------------------ rescue pass (rotated / stretched)
+# Children often copy a small detail turned or squashed. The main search only tries upright templates
+# at 0.8-1.25x, so a square drawn at 45 degrees reads as "not found" (0) when it is present but
+# distorted (1). Elements the main pass could not place get a second search over rotated and stretched
+# templates. A match there always counts as distorted, never accurate, and needs stronger evidence.
+def _rot2(deg: float) -> np.ndarray:
+    a = math.radians(deg)
+    return np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+
+
+def _stretch2(axis_deg: float, f: float) -> np.ndarray:
+    R = _rot2(axis_deg)
+    return R @ np.diag([f, 1.0]) @ R.T
+
+
+RESCUE_MATS = ([_rot2(a) for a in (-50, -35, -20, 20, 35, 50)]
+               + [_stretch2(ax, f) for ax in (0, 45, 90, 135) for f in (0.55, 1.75)])
+RESCUE_RECALL = 0.85          # much stronger than PRESENT_RECALL: below this, rescued fits were mostly stray ink
+RESCUE_PRECISION = 0.50
+
+
+def _tf_bins(T: _Template, mat) -> np.ndarray:
+    t = T.tan @ np.asarray(mat).T
+    ang = np.degrees(np.arctan2(t[:, 1], t[:, 0])) % 180
+    return np.floor(ang / (180 / NBINS)).astype(int) % NBINS
+
+
+def _search_tf(T: _Template, dts, shifts, mats, excl=None, tol_u=TOL, center_shift=(0.0, 0.0)):
+    """Like _search, over 2x2 transforms of the template instead of scales."""
+    tol = tol_u * U
+    shifts = shifts + np.asarray(center_shift)
+    dn = np.hypot(shifts[:, 0], shifts[:, 1]) / U
+    best = None
+    for M in mats:
+        Q = _fit_pts(T, (0.0, 0.0), 1.0, M)
+        ob = _tf_bins(T, M)
+        P = Q[None, :, :] + shifts[:, None, :]
+        cov = _sample_o(dts, P, ob) <= tol
+        valid = (_sample(excl, P, 0) == 0) if excl is not None else np.ones_like(cov)
+        nv = valid.sum(1)
+        rec = np.where(nv >= 0.3 * len(Q), (cov & valid).sum(1) / np.maximum(nv, 1), 0.0)
+        obj = rec - 0.4 * dn
+        i = int(np.argmax(obj))
+        if best is None or obj[i] > best["obj"]:
+            best = {"obj": float(obj[i]), "recall": float(rec[i]), "shift": shifts[i].copy(), "mat": M,
+                    "cov": cov[i], "valid": valid[i]}
+    return best
+
+
+def _rescue(T: _Template, dts, avail, excl):
+    """Try rotated/stretched fits for an element the main pass could not place. None if no good fit."""
+    if T.el.frame:
+        return None
+    best = _search_tf(T, dts, _grid(SEARCH_R), RESCUE_MATS, excl)
+    if best is None or best["recall"] < RESCUE_RECALL:
+        return None
+    comp = _component_precision(avail, T, best["shift"], 1.0, best["mat"])
+    if comp < RESCUE_PRECISION:
+        return None
+    fine = _search_tf(T, dts, _grid(0.02, 1.0), [best["mat"]], excl, TIGHT, center_shift=best["shift"])
+    part_rec = [float(fine["cov"][(T.part_ids == pi) & fine["valid"]].mean())
+                for pi in T.major_parts if ((T.part_ids == pi) & fine["valid"]).sum() >= 4]
+    return {
+        "ink_prec": _ink_precision(avail, T, fine["shift"], 1.0, None, best["mat"]),
+        "recall": best["recall"],
+        "tight": fine["recall"],
+        "shift": best["shift"],
+        "disp": float(np.hypot(*best["shift"]) / U),
+        "scale": 1.0,
+        "scale_gain": 0.0,
+        "min_part": min(part_rec) if part_rec else best["recall"],
+        "precision": comp,
+        "anchored": False,
+        "fit_pts": _fit_pts(T, best["shift"], 1.0, best["mat"]),
+        "obj": best["obj"],
+        "rescued": True,
+        "mat": best["mat"],
+    }
 
 
 def _analyse(K: np.ndarray):
@@ -566,6 +655,16 @@ def _analyse(K: np.ndarray):
     if pending:
         avail = (K & (1 - rm)).astype(np.uint8)
         dts = _orient_dts(avail)
+        # Rescue pass: rotated / stretched fits for elements the upright search could not place.
+        found = [(T, r) for T in pending if (r := _rescue(T, dts, avail, excl)) is not None]
+        taken = np.zeros((CAN_H, CAN_W), np.uint8)
+        for T, r in sorted(found, key=lambda t: -t[1]["recall"]):
+            claim = _band(T, tol + 6, r["shift"], 1.0, r["mat"])
+            if (claim & taken).sum() > 0.3 * max(1, claim.sum()):
+                continue  # mostly the same ink as a stronger rescued fit
+            taken |= claim
+            results[T.el.id] = r
+            pending.remove(T)
         for T in pending:
             b, comp = cache.get(T.el.id) or (None, None)
             if b is None:
@@ -606,6 +705,8 @@ def _decide(r: dict) -> dict:
         (r["precision"] - DISTORT_PRECISION) / 0.12,
         (r["ink_prec"] - DISTORT_INK_PREC) / 0.10,
     ]
+    if r.get("rescued"):
+        checks.append(-0.5)  # only found turned or squashed: present, but not an accurate copy
     distorted = min(checks) < 0
     distort_m = min(checks)
     misplaced_m = (r["disp"] - MISPLACED_D) / 0.025
@@ -622,7 +723,8 @@ def _decide(r: dict) -> dict:
         conf = min(_soft(present_m), _soft(distort_m), _soft(misplaced_m))
     reason = None
     if distorted:
-        reason = ["coverage", "part", "scale", "precision", "extra"][int(np.argmin(checks))]
+        reason = (["coverage", "part", "scale", "precision", "extra", "turned"][int(np.argmin(checks))]
+                  if not r.get("rescued") else "turned")
     return {"score": score, "confidence": conf, "present": present, "distorted": distorted,
             "misplaced": misplaced, "reason": reason}
 
@@ -650,6 +752,7 @@ def _note(d: dict, r: dict) -> str:
         "scale": "it is drawn noticeably {} than expected".format("larger" if r["scale"] > 1 else "smaller"),
         "precision": "extra or irregular strokes make the shape unclear",
         "extra": "the strokes stray from the expected shape (stretched, tilted or over-drawn)",
+        "turned": "it is drawn turned or squashed compared with the model",
     }.get(d["reason"], "")
     where = "it sits {} than expected (about {:.0f}% of the rectangle width off)".format(
         _direction(r["shift"]), 100 * r["disp"])
@@ -731,11 +834,36 @@ def _flag(code, message, severity="warning", **extra):
     return {"code": code, "severity": severity, "message": message, **extra}
 
 
-def score_image(image_bytes: bytes) -> dict:
+def _resolve_model(model):
+    """'default' -> the bundled pre-trained model (if present); None/'rules' -> rules only; dict -> that model."""
+    if model is None or model == "rules":
+        return None
+    if model == "default":
+        return learned.default_model()
+    return model if learned.valid_model(model) else learned.default_model()
+
+
+def _learned_note(score, d: dict, r: dict) -> str:
+    """Note for an element whose learned score differs from the rules' score."""
+    if score == 0:
+        return "Not found in the expected area, or not recognisable (learned from reviewed examples)."
+    if score == 2:
+        return "Present, accurate and correctly placed (learned from reviewed examples)."
+    if d["present"] and (d["distorted"] or d["misplaced"]):
+        return _note({**d, "score": score, "distorted": d["distorted"] or score == 0.5,
+                      "misplaced": d["misplaced"] or score == 0.5, "reason": d["reason"] or "coverage"}, r)
+    return ("Looks somewhat off compared with reviewed examples; check its shape and placement "
+            "(learned from reviewed examples).")
+
+
+def score_image(image_bytes: bytes, model="default") -> dict:
     """Score one drawing. Returns the /score response body (docs/contracts.md §2).
 
+    model: "default" (bundled pre-trained learned layer), None or "rules" (rule-based only), or a
+    learned-model dict (e.g. a clinic's retrained model, see learned.learn).
     Raises BadImage if the bytes are not a decodable image.
     """
+    lm = _resolve_model(model)
     t0 = time.perf_counter()
     gray0 = _decode(image_bytes)
     H0, W0 = gray0.shape
@@ -764,7 +892,7 @@ def score_image(image_bytes: bytes) -> dict:
         per = [{"element_id": e.id, "name": e.name, "score": 0, "max": 2, "confidence": 0.3,
                 "bbox": [0, 0, 0, 0], "note": "No figure found in the image."} for e in ELEMENTS]
         ann = _annotate(gray0, [], 0)
-        return _response(per, 0.0, 0.2, flags, ann, t0)
+        return _response(per, 0.0, 0.2, flags, ann, t0, (W0, H0), None)
 
     if abs(params[0]) > 5:
         flags.append(_flag("ROTATED_PAGE", f"Drawing is rotated about {params[0]:.0f} degrees; it was straightened before scoring."))
@@ -780,6 +908,7 @@ def score_image(image_bytes: bytes) -> dict:
         return (fig @ A.T + t) / f
 
     per, confs = [], []
+    frame_factor = 0.6 + 0.4 * min(1.0, frame_cov / 0.8)
     for T in TEMPLATES:
         r = results[T.el.id]
         d = _decide(r)
@@ -791,12 +920,23 @@ def score_image(image_bytes: bytes) -> dict:
         x0, y0 = max(0, int(x0)), max(0, int(y0))
         x1, y1 = min(W0, int(x1)), min(H0, int(y1))
         base = RELIABILITY[(d["score"], bool(r["anchored"]))]
-        conf = base * (0.7 + 0.3 * d["confidence"]) * (0.6 + 0.4 * min(1.0, frame_cov / 0.8))
+        conf = base * (0.7 + 0.3 * d["confidence"]) * frame_factor
+        meas = learned.measurements_from(r)
+        score, note, scored_by = d["score"], _note(d, r), "rules"
+        if lm is not None:
+            ls, p = learned.predict(lm, T.el.id, meas, d["score"])
+            # the learned layer's probability is its confidence (calibrated on held-out drawings)
+            conf, scored_by = p * frame_factor, "learned"
+            if ls != d["score"]:
+                score, note = ls, _learned_note(ls, d, r)
         conf = round(conf, 2)
         per.append({
-            "element_id": T.el.id, "name": T.el.name, "score": d["score"], "max": 2,
+            "element_id": T.el.id, "name": T.el.name, "score": score, "max": 2,
             "confidence": conf, "bbox": [x0, y0, max(0, x1 - x0), max(0, y1 - y0)],
-            "note": _note(d, r),
+            "note": note,
+            "rule_score": d["score"],     # what the rule-based engine alone decided
+            "scored_by": scored_by,       # "rules" | "learned"
+            "measurements": meas,         # stored with the draft so clinician reviews can retrain the model
         })
         confs.append(conf)
 
@@ -816,10 +956,17 @@ def score_image(image_bytes: bytes) -> dict:
                            element_ids=low))
     overall = float(np.mean(confs)) * (0.9 if any(fl["code"] == "LOW_CONTRAST" for fl in flags) else 1.0)
     ann = _annotate(gray0, per, total)
-    return _response(per, total, round(overall, 2), flags, ann, t0)
+    return _response(per, total, round(overall, 2), flags, ann, t0, (W0, H0), lm)
 
 
-def _response(per, total, overall, flags, ann, t0) -> dict:
+def _model_info(lm) -> dict:
+    if lm is None:
+        return {"kind": "rules", "id": "rules-ccf-1.0"}
+    return {"kind": "learned", "id": lm.get("id"), "source": lm.get("source"),
+            "trained_on": lm.get("trained_on") or {}}
+
+
+def _response(per, total, overall, flags, ann, t0, size=None, lm=None) -> dict:
     return {
         "rubric_version": RUBRIC_VERSION,
         "figure": FIGURE_NAME,
@@ -830,5 +977,7 @@ def _response(per, total, overall, flags, ann, t0) -> dict:
         "flags": flags,
         "annotated_image": ann,
         "processing_ms": int((time.perf_counter() - t0) * 1000),
+        "image_size": [int(size[0]), int(size[1])] if size else None,  # original upload [w, h]; bbox space
+        "model": _model_info(lm),
         "synthetic_notice": SYNTHETIC_NOTICE,
     }

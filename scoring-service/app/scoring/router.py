@@ -54,7 +54,9 @@ async def get_rubric(request: Request):
     return _rubric()
 
 
-async def _read_image(request: Request) -> bytes:
+async def _read_image(request: Request) -> tuple[bytes, str]:
+    """Returns (image bytes, model choice). Model: JSON field / form field `model`: "rules" or "default"."""
+    choice = "default"
     ctype = request.headers.get("content-type", "").lower()
     if ctype.startswith("multipart/form-data"):
         form = await request.form()
@@ -62,12 +64,15 @@ async def _read_image(request: Request) -> bytes:
         if up is None or isinstance(up, str):
             raise BadImage("Multipart request needs a file field named 'image'.")
         data = await up.read()
+        choice = str(form.get("model") or "default")
     elif ctype.startswith("application/json") or not ctype:
         try:
             body = await request.json()
         except (json.JSONDecodeError, UnicodeDecodeError):
             raise BadImage("Request body is not valid JSON.")
         b64 = body.get("image_base64") if isinstance(body, dict) else None
+        if isinstance(body, dict) and isinstance(body.get("model"), str):
+            choice = body["model"]
         if not isinstance(b64, str) or not b64:
             raise BadImage("JSON body needs a non-empty 'image_base64' string.")
         if b64.startswith("data:") and "," in b64:
@@ -80,7 +85,7 @@ async def _read_image(request: Request) -> bytes:
         raise BadImage("Send multipart/form-data with an 'image' file, or JSON with 'image_base64'.")
     if len(data) > MAX_UPLOAD_BYTES:
         raise BadImage(f"Image is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
-    return data
+    return data, (choice if choice in ("rules", "default") else "default")
 
 
 @router.post("/score")
@@ -88,8 +93,8 @@ async def post_score(request: Request):
     if (err := _check_secret(request)) is not None:
         return err
     try:
-        data = await _read_image(request)
-        return await run_in_threadpool(score_image, data)
+        data, choice = await _read_image(request)
+        return await run_in_threadpool(score_image, data, None if choice == "rules" else "default")
     except BadImage as e:
         return _error(400, "BAD_IMAGE", str(e))
     except Exception:  # pragma: no cover - defensive

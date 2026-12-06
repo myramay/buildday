@@ -66,6 +66,17 @@ class ForgeContext:
         return (self.claims.get("context") or {}).get("siteUrl")
 
     @property
+    def install_key(self) -> str | None:
+        """One key per Jira site + Forge environment: which learned model this installation uses."""
+        app = self.claims.get("app") or {}
+        env = (app.get("environment") or {}).get("id") or app.get("environmentId")
+        cid = self.cloud_id
+        if cid and env:
+            return f"{cid}:{env}"
+        inst = app.get("installationId")
+        return str(inst) if inst else (cid or None)
+
+    @property
     def principal(self) -> str | None:
         return self.claims.get("principal") or self.claims.get("sub")
 

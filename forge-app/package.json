@@ -20,6 +20,7 @@
     "@forge/react": "^12.6.0",
     "@forge/resolver": "^2.0.2",
     "@forge/teamwork-graph": "^5.4.1",
+    "pngjs": "^7.0.0",
     "react": "^18.2.0"
   }
 }

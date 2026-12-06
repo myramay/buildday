@@ -18,13 +18,14 @@ from pathlib import Path
 import numpy as np
 
 from app.scoring.engine import score_image
+from app.scoring.learned import default_model
 from app.scoring.figure import ELEMENT_IDS, ELEMENT_BY_ID
 
 HERE = Path(__file__).resolve().parent
 LEVELS = [0, 0.5, 1, 2]
 
 
-def run(set_dir: Path, show_errors: bool = False) -> dict:
+def run(set_dir: Path, show_errors: bool = False, model="default") -> dict:
     items = json.loads((set_dir / "ground_truth.json").read_text())
     pairs = []          # (element_id, gt, pred, conf, state, item_id)
     totals = []         # (gt_total, pred_total)
@@ -33,7 +34,7 @@ def run(set_dir: Path, show_errors: bool = False) -> dict:
     by_profile = defaultdict(list)
     for it in items:
         t = time.perf_counter()
-        res = score_image((set_dir / it["file"]).read_bytes())
+        res = score_image((set_dir / it["file"]).read_bytes(), model=model)
         ms.append((time.perf_counter() - t) * 1000)
         pred = {p["element_id"]: p for p in res["per_element"]}
         for g in it["per_element"]:
@@ -82,9 +83,29 @@ def run(set_dir: Path, show_errors: bool = False) -> dict:
     return res
 
 
-def report_md(r: dict, set_name: str) -> str:
+def report_md(r: dict, set_name: str, rules: dict | None = None, model_meta: dict | None = None) -> str:
+    """r = the deployed configuration (rules + learned layer); rules = the rule-based engine alone."""
     L = []
     L.append("# CCF-1 scoring engine: evaluation on synthetic drawings\n")
+    if rules is not None:
+        tr = (model_meta or {}).get("trained_on", {})
+        L.append("## Rules vs learned layer\n")
+        L.append("The engine measures each element, then scores it with fixed rules. The **learned layer** "
+                 "(`app/scoring/learned.py`) is a small softmax model on those same measurements, pre-trained on "
+                 f"{tr.get('synthetic_drawings', '?')} *other* synthetic drawings (seeds 40000+); it never saw "
+                 "this set. In Jira it is retrained from clinician reviews (see `docs/learning.md`).\n")
+        L.append("| Metric | Rules only | Rules + learned layer |\n|---|---|---|")
+        L.append(f"| Per-element exact agreement | {rules['exact']:.1%} | **{r['exact']:.1%}** |")
+        L.append(f"| Within one step | {rules['within_one']:.1%} | {r['within_one']:.1%} |")
+        L.append(f"| Total score MAE (of 36) | {rules['total_mae']:.2f} | {r['total_mae']:.2f} |")
+        L.append(f"| Pearson r, total scores | {rules['pearson']:.3f} | {r['pearson']:.3f} |")
+        L.append(f"| Mean confidence when right / wrong | {rules['conf_right']:.2f} / {rules['conf_wrong']:.2f} "
+                 f"| {r['conf_right']:.2f} / {r['conf_wrong']:.2f} |\n")
+        L.append("| Element | Rules exact | Learned exact |\n|---|---|---|")
+        for eid in r["per_element"]:
+            L.append(f"| {eid} {ELEMENT_BY_ID[eid].name} | {rules['per_element'][eid][0]:.0%} "
+                     f"| {r['per_element'][eid][0]:.0%} |")
+        L.append("\nThe sections below describe the deployed configuration (rules + learned layer).\n")
     L.append("> **Synthetic data only.** These numbers compare the CV engine with the labels of *generated* "
              "drawings (`synth/generate.py`), whose distortions were designed by the same team that wrote "
              "the engine. They show the pipeline works end to end and is internally consistent. They are "
@@ -138,11 +159,16 @@ def main():
     ap.add_argument("--errors", action="store_true")
     a = ap.parse_args()
     set_dir = Path(a.set)
-    r = run(set_dir, a.errors)
-    print(json.dumps({k: v for k, v in r.items() if k not in ("totals",)}, indent=1))
+    rules = run(set_dir, a.errors, model=None)
+    meta = default_model()
+    r = run(set_dir, a.errors, model="default") if meta else rules
+    print(json.dumps({"rules": {k: v for k, v in rules.items() if k not in ("totals", "per_element", "confusion")},
+                      "learned": {k: v for k, v in r.items() if k not in ("totals", "per_element", "confusion")}
+                      if meta else None}, indent=1))
     if not a.no_write:
         name = set_dir.relative_to(HERE) if set_dir.is_relative_to(HERE) else set_dir
-        (HERE / "EVAL_RESULTS.md").write_text(report_md(r, str(name)))
+        (HERE / "EVAL_RESULTS.md").write_text(report_md(r, Path(name).as_posix(), rules if meta else None, meta),
+                                             encoding="utf-8")
         print("wrote EVAL_RESULTS.md")
 
 

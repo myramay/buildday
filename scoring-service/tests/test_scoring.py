@@ -28,7 +28,10 @@ def _png(arr: np.ndarray) -> bytes:
 
 def _assert_schema(res: dict, w: int, h: int):
     assert set(res) == {"rubric_version", "figure", "per_element", "total_score", "max_total",
-                        "overall_confidence", "flags", "annotated_image", "processing_ms", "synthetic_notice"}
+                        "overall_confidence", "flags", "annotated_image", "processing_ms", "synthetic_notice",
+                        "image_size", "model"}
+    assert res["image_size"] == [w, h]
+    assert res["model"]["kind"] in ("rules", "learned")
     assert res["rubric_version"] == RUBRIC_VERSION
     assert res["max_total"] == MAX_TOTAL
     assert res["synthetic_notice"] == SYNTHETIC_NOTICE

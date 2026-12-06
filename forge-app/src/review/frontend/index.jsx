@@ -249,6 +249,115 @@ const FlagList = ({ flags }) => {
   );
 };
 
+/**
+ * "Show on drawing": a close-up of one element and where it sits in the whole drawing, shown inside
+ * the element's own row so it is visible next to the decision buttons (the full drawing is far above).
+ */
+const ElementFocus = ({ view }) => {
+  if (!view) return null;
+  if (view.status === 'loading') {
+    return (
+      <Inline space="space.100" alignBlock="center">
+        <Spinner size="small" label="Loading close-up" />
+        <Text size="small" color="color.text.subtle">Finding it on the drawing…</Text>
+      </Inline>
+    );
+  }
+  if (view.status === 'error') {
+    return <Text size="small" color="color.text.danger">{view.message || 'Could not show this element.'}</Text>;
+  }
+  return (
+    <Stack space="space.075">
+      <Box xcss={imageFrameStyle}>
+        <Image src={view.closeUp} alt={`Close-up of ${view.name}`} width="100%" />
+      </Box>
+      <Text size="small" color="color.text.subtlest">Close-up</Text>
+      <Box xcss={imageFrameStyle}>
+        <Image src={view.locator} alt={`Where ${view.name} is in the drawing`} width="100%" />
+      </Box>
+      <Text size="small" color="color.text.subtlest">Where it is in the drawing</Text>
+    </Stack>
+  );
+};
+
+/** Element cell: name, id, guidance lozenge and the "Show on drawing" toggle with its images. */
+const ElementCell = ({ element, checkFirst, focus, onToggle }) => (
+  <Stack space="space.075">
+    <Text weight="medium">{element.name}</Text>
+    <Inline space="space.075" alignBlock="center" shouldWrap>
+      <Text size="small" color="color.text.subtlest">{element.element_id}</Text>
+      {checkFirst ? <Lozenge appearance="moved">Check first</Lozenge> : null}
+    </Inline>
+    <Button appearance="subtle" spacing="compact" isSelected={!!focus} onClick={onToggle}>
+      {focus ? 'Hide' : 'Show on drawing'}
+    </Button>
+    <ElementFocus view={focus ? { ...focus, name: element.name } : null} />
+  </Stack>
+);
+
+/** Per-element close-ups, fetched on demand and cached for the panel's lifetime (keyed by run + element). */
+function useElementViews(issueKey, runId) {
+  const [views, setViews] = useState({});
+  const [open, setOpen] = useState(() => new Set());
+  const toggle = useCallback(
+    async (elementId) => {
+      const key = `${runId}:${elementId}`;
+      setOpen((prev) => {
+        const next = new Set(prev);
+        if (next.has(elementId)) next.delete(elementId);
+        else next.add(elementId);
+        return next;
+      });
+      if (views[key] && views[key].status !== 'error') return;
+      setViews((prev) => ({ ...prev, [key]: { status: 'loading' } }));
+      try {
+        const res = await invoke('getElementView', { issueKey, elementId, runId });
+        setViews((prev) => ({
+          ...prev,
+          [key]: res?.ok
+            ? { status: 'ok', closeUp: res.closeUp, locator: res.locator }
+            : { status: 'error', message: res?.error?.message },
+        }));
+      } catch (e) {
+        setViews((prev) => ({ ...prev, [key]: { status: 'error', message: 'Could not load the close-up. Try again.' } }));
+      }
+    },
+    [issueKey, runId, views],
+  );
+  const viewFor = (elementId) => (open.has(elementId) ? views[`${runId}:${elementId}`] || { status: 'loading' } : null);
+  return { viewFor, toggle };
+}
+
+/** Copy vs immediate vs delayed recall for this case: totals and how much was retained. */
+const RecallProfile = ({ profile, currentKey }) => {
+  if (!profile || (!profile.hasRecallItems && profile.scored < 2)) return null;
+  return (
+    <Card>
+      <Stack space="space.150">
+        <CardTitle
+          title="Recall profile"
+          description="The same figure drawn three times: copied, then from memory right away and after a delay. Clinician-reviewed totals are used where available, otherwise the agent's draft. Synthetic data."
+        />
+        <Inline space="space.150" shouldWrap>
+          {profile.trials.map((t) => (
+            <ScoreTile
+              key={t.trial}
+              label={`${t.name}${t.key === currentKey ? ' (this item)' : ''}`}
+              value={typeof t.total === 'number' ? `${formatScore(t.total)} / ${MAX_TOTAL}` : '—'}
+              hint={[
+                typeof t.retention === 'number' ? `${pct(t.retention)} of the copy` : null,
+                t.source === 'final' ? 'clinician reviewed' : t.source === 'draft' ? 'agent draft' : t.key ? 'not scored yet' : 'no work item',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
+          ))}
+        </Inline>
+      </Stack>
+    </Card>
+  );
+};
+
 // ---------- review form ----------
 function initialDecisions(existing) {
   const out = {};
@@ -290,6 +399,7 @@ const ReviewForm = ({ state, onSaved, prefill, onCancelRevise, history }) => {
   const [error, setError] = useState(null);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
+  const { viewFor, toggle: toggleView } = useElementViews(issue.key, draft.runId);
 
   const setDecision = (id, patch) =>
     setDecisions((prev) => ({ ...prev, [id]: { action: null, final: null, comment: '', ...prev[id], ...patch } }));
@@ -346,10 +456,10 @@ const ReviewForm = ({ state, onSaved, prefill, onCancelRevise, history }) => {
 
   const head = {
     cells: [
-      { key: 'element', content: 'Element', width: 22 },
+      { key: 'element', content: 'Element', width: 26 },
       { key: 'agent', content: 'Agent', width: 7 },
       { key: 'confidence', content: 'Confidence', width: 11 },
-      { key: 'note', content: 'Agent note', width: 24 },
+      { key: 'note', content: 'Agent note', width: 20 },
       { key: 'decision', content: 'Your decision', width: 18 },
       { key: 'final', content: 'Final score', width: 18 },
     ],
@@ -365,13 +475,12 @@ const ReviewForm = ({ state, onSaved, prefill, onCancelRevise, history }) => {
         {
           key: 'element',
           content: (
-            <Stack space="space.025">
-              <Text weight="medium">{e.name}</Text>
-              <Inline space="space.075" alignBlock="center">
-                <Text size="small" color="color.text.subtlest">{e.element_id}</Text>
-                {checkFirstIds.has(e.element_id) ? <Lozenge appearance="moved">Check first</Lozenge> : null}
-              </Inline>
-            </Stack>
+            <ElementCell
+              element={e}
+              checkFirst={checkFirstIds.has(e.element_id)}
+              focus={viewFor(e.element_id)}
+              onToggle={() => toggleView(e.element_id)}
+            />
           ),
         },
         { key: 'agent', content: <Text weight="semibold">{`${formatScore(e.score)} / ${e.max ?? 2}`}</Text> },
@@ -695,6 +804,23 @@ const App = () => {
     };
   }, [issueKey, wantsHistory]);
 
+  // Recall profile (copy / immediate / delayed) for the case; optional, never blocks the panel.
+  const [trialProfile, setTrialProfile] = useState(null);
+  const isScore = !!state?.isScoreItem;
+  const reviewRev = state?.existingReview?.revision || 0;
+  useEffect(() => {
+    if (!issueKey || !isScore) return undefined;
+    let cancelled = false;
+    invoke('getTrialProfile', { issueKey })
+      .then((res) => {
+        if (!cancelled && res?.ok) setTrialProfile(res.profile);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [issueKey, isScore, reviewRev]);
+
   const onSaved = (res) => {
     const t = res.transition;
     let message;
@@ -709,7 +835,15 @@ const App = () => {
       message = `${res.summary} No transition to Scored was available${t.available?.length ? ` (available: ${t.available.join(', ')})` : ''}; move the work item manually.`;
     }
     if (!res.commentPosted) message += ' The summary comment could not be posted.';
-    setFlash({ appearance, message });
+    const lrn = res.learning;
+    let learned = null;
+    if (lrn?.ok && !lrn.skipped) {
+      const pctTxt = (x) => (typeof x === 'number' ? `${Math.round(x * 100)}%` : '—');
+      learned = lrn.activated
+        ? `The agent learned from this review: it retrained on ${lrn.reviews} reviewed drawings and now agrees with clinicians ${pctTxt(lrn.retrained)} of the time on held-out reviews (rules alone: ${pctTxt(lrn.rules)}).`
+        : `The agent retrained on ${lrn.reviews} reviewed drawings. ${lrn.reason}`;
+    } else if (lrn && !lrn.ok) learned = lrn.reason;
+    setFlash({ appearance, message, learned });
     setRevising(false);
     setState((s) => ({ ...s, existingReview: res.record, issue: t.ok ? { ...s.issue, status: { name: t.status, category: 'done' } } : s.issue }));
     load();
@@ -769,9 +903,13 @@ const App = () => {
   return (
     <Stack space="space.300">
       <Header state={state} />
+      <RecallProfile profile={trialProfile} currentKey={state.issue?.key} />
       {flash ? (
         <SectionMessage appearance={flash.appearance} title="Review saved">
-          <Text>{flash.message}</Text>
+          <Stack space="space.075">
+            <Text>{flash.message}</Text>
+            {flash.learned ? <Text size="small" color="color.text.subtle">{flash.learned}</Text> : null}
+          </Stack>
         </SectionMessage>
       ) : null}
       {showSummary ? (

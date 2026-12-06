@@ -3,6 +3,8 @@
 import {
   DECISIONS,
   LABELS,
+  SCORE_LABELS,
+  SCORE_TRIALS,
   MAX_TOTAL,
   RUBRIC_VERSION,
   SCORE_VALUES,
@@ -56,7 +58,38 @@ export function parseScore(v) {
 }
 
 export function isScoreItem(labels) {
-  return Array.isArray(labels) && labels.includes(LABELS.scoreCfig);
+  return Array.isArray(labels) && SCORE_LABELS.some((l) => labels.includes(l));
+}
+
+/** Which administration a score item is: 'copy' | 'immediate' | 'delayed' (null if not a score item). */
+export function trialOf(labels) {
+  if (!Array.isArray(labels)) return null;
+  return SCORE_TRIALS.find((t) => labels.includes(t.label))?.trial || null;
+}
+
+/**
+ * Recall profile for a case from its score items: [{trial, key, total, source}] -> tiles + retention.
+ * Final (clinician-reviewed) totals are preferred over agent drafts. Retention is recall / copy. Pure.
+ */
+export function computeTrialProfile(items) {
+  const byTrial = {};
+  for (const it of items || []) if (it?.trial && !byTrial[it.trial]) byTrial[it.trial] = it;
+  const trials = SCORE_TRIALS.map((t) => {
+    const it = byTrial[t.trial] || null;
+    return {
+      trial: t.trial,
+      name: t.name,
+      key: it?.key || null,
+      total: typeof it?.total === 'number' ? it.total : null,
+      source: typeof it?.total === 'number' ? it.source : null,
+    };
+  });
+  const copy = trials[0].total;
+  for (const t of trials.slice(1)) {
+    t.retention = typeof t.total === 'number' && typeof copy === 'number' && copy > 0 ? t.total / copy : null;
+  }
+  const scored = trials.filter((t) => typeof t.total === 'number').length;
+  return { trials, scored, hasRecallItems: trials.slice(1).some((t) => t.key) };
 }
 
 /** Agent elements from a draftScore property value, in rubric order. */
@@ -162,6 +195,9 @@ export function buildReviewRecord({ draft, input, issue, reviewerAccountId, now 
       action,
     };
     if (d?.comment) out.comment = d.comment;
+    // Kept so clinician reviews can retrain the learned scoring layer (scoring-service learned.py).
+    if (typeof a.rule_score === 'number') out.rule_score = a.rule_score;
+    if (a.measurements && typeof a.measurements === 'object') out.measurements = a.measurements;
     return out;
   });
 
@@ -190,6 +226,7 @@ export function buildReviewRecord({ draft, input, issue, reviewerAccountId, now 
     synthetic: true,
   };
   if (draftComment) record.comment = draftComment;
+  if (draft.score?.model?.id) record.modelId = draft.score.model.id;
   return record;
 }
 

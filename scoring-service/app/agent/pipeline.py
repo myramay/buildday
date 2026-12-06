@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import inspect
 import json
 import logging
 import secrets
@@ -38,6 +39,8 @@ class PipelineRequest:
     invocation_type: str
     assigned_at: str
     site_url: str | None = None
+    # engine.score_image `model` argument for this installation ("default", None = rules, or a model dict)
+    model: Any = "default"
 
 
 @dataclass
@@ -64,6 +67,17 @@ def pick_drawing(attachments: list[dict]) -> dict | None:
     if not candidates:
         return None
     return max(candidates, key=lambda a: (a.get("created") or "", int(a.get("id") or 0)))
+
+
+def _call_scorer(scorer: ScoreFn, image: bytes, model: Any) -> dict:
+    """Pass the installation's model to scorers that accept one (the real engine); others get bytes only."""
+    try:
+        params = inspect.signature(scorer).parameters
+    except (TypeError, ValueError):
+        params = {}
+    if "model" in params:
+        return scorer(image, model=model)
+    return scorer(image)
 
 
 def _strip_for_property(score: dict) -> dict:
@@ -120,7 +134,7 @@ async def run_pipeline(
         stage = "scoring the drawing"
         on_progress(f"Scoring {issue_key}: scoring 18 rubric elements…")
         scorer = resolve_scorer()
-        score = await asyncio.to_thread(scorer, image)
+        score = await asyncio.to_thread(_call_scorer, scorer, image, req.model)
         checkpoint()
 
         warnings: list[str] = []

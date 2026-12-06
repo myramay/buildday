@@ -72,6 +72,9 @@ modules:
 remotes:
   - key: constellate-remote
     baseUrl: ${REMOTE_BASE_URL}
+    operations:
+      - compute
+      - storage
 
 resources:
   - key: agent-resources
