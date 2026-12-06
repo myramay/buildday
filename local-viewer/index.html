@@ -89,10 +89,24 @@
   .seg { display: flex; padding: 3px; background: var(--bg); border-radius: 9px; }
   .seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; cursor: pointer; font-size: 12.5px; color: var(--muted); font-weight: 550; }
   .seg button.active { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(15,27,61,.10), 0 0 0 1px rgba(15,27,61,.04); }
-  .stage { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #fff; min-height: 300px; }
-  .stage img { display: block; width: 100%; }
-  .hl { position: absolute; border: 3px solid var(--accent); border-radius: 4px; pointer-events: none;
-    box-shadow: 0 0 0 9999px rgba(248,250,252,.55); transition: .12s; display: none; }
+  .stage { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #fff;
+    min-height: 300px; display: flex; justify-content: center; }
+  .imgwrap { position: relative; display: inline-block; max-width: 100%; }
+  .stage img { display: block; max-width: 100%; max-height: calc(100vh - 210px); width: auto; height: auto; }
+  /* the highlighted element: everything else is dimmed, the box pulses, a tag names it */
+  .hl { position: absolute; border: 3px solid var(--accent); border-radius: 6px; pointer-events: none; display: none;
+    box-shadow: 0 0 0 9999px rgba(30,41,59,.38), 0 0 0 3px #fff, 0 0 18px 4px rgba(74,91,212,.55);
+    animation: pulse 1.4s ease-in-out infinite; transition: left .15s, top .15s, width .15s, height .15s; }
+  .hl b { position: absolute; left: -3px; bottom: calc(100% + 6px); white-space: nowrap; background: var(--accent);
+    color: #fff; font-size: 12px; font-weight: 650; padding: 3px 8px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .hl.below b { bottom: auto; top: calc(100% + 6px); }
+  @keyframes pulse { 50% { border-color: #fff; outline: 3px solid var(--accent); } }
+  @media (min-width: 1151px) { .figure { position: sticky; top: 76px; } }
+  .zoom { position: absolute; right: 10px; bottom: 10px; width: 210px; background: #fff; border-radius: 10px; display: none;
+    box-shadow: 0 6px 24px rgba(15,27,61,.28), 0 0 0 1px rgba(15,27,61,.08); overflow: hidden; pointer-events: none; }
+  .zoom.on { display: block; }
+  .zoom canvas { display: block; width: 210px; height: 210px; }
+  .zoom div { font-size: 11px; font-weight: 600; color: var(--muted); padding: 5px 9px; border-top: 1px solid var(--line); }
   .loading { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 10px;
     background: rgba(255,255,255,.82); font-weight: 550; color: var(--navy); }
   .loading.on { display: flex; }
@@ -180,8 +194,11 @@
           </div>
         </div>
         <div class="stage" id="stage">
-          <img id="figImg" alt="">
-          <div class="hl" id="hl"></div>
+          <div class="imgwrap">
+            <img id="figImg" alt="">
+            <div class="hl" id="hl"><b id="hlTag"></b></div>
+          </div>
+          <div class="zoom" id="zoom"><canvas id="zoomCanvas" width="420" height="420"></canvas><div>Close-up</div></div>
           <div class="loading" id="loading"><div class="spin"></div>Scoring…</div>
         </div>
       </section>
@@ -360,7 +377,7 @@ function render() {
     tr.addEventListener("click", () => {
       state.pinned = state.pinned === el ? null : el;
       $("tbody").querySelectorAll("tr").forEach((r) => r.classList.toggle("on", els[+r.dataset.i] === state.pinned));
-      highlight(state.pinned);
+      highlight(state.pinned, true);
     });
   });
   const pin = (location.hash.match(/pin=(E\d\d)/) || [])[1];
@@ -381,17 +398,44 @@ function showView() {
   document.querySelectorAll("#viewSeg button").forEach((b) => b.classList.toggle("active", b.dataset.view === state.view));
 }
 
-function highlight(e) {
+function highlight(e, reveal = false) {
   const hl = $("hl"), img = $("figImg");
-  if (!e || !e.bbox || state.view !== "marked" || !img.naturalWidth) { hl.style.display = "none"; return; }
-  // bbox is in the uploaded image's pixels; the marked-up image is that image scaled
-  // by f = min(1, 900 / max side), with a banner above and a legend to the right.
+  $("zoom").classList.remove("on");
+  if (!e || !e.bbox || !img.naturalWidth) { hl.style.display = "none"; return; }
+  // bbox is in the uploaded image's pixels. The marked-up image is that image scaled by
+  // f = min(1, 900 / max side), with a banner above and a legend to the right.
+  const marked = state.view === "marked" && state.result?.annotated_image;
+  const f = !marked ? 1 : state.origWidth ? (img.naturalWidth - LEGEND) / state.origWidth : 1;
+  const top0 = marked ? BANNER : 0;
   const k = img.clientWidth / img.naturalWidth;
-  const f = state.origWidth ? (img.naturalWidth - LEGEND) / state.origWidth : 1;
-  const [x, y, w, h] = e.bbox.map((v) => v * f), pad = 5;
+  const [x, y, w, h] = e.bbox.map((v) => v * f), pad = 6;
   if (w <= 0 || h <= 0) { hl.style.display = "none"; return; }
-  Object.assign(hl.style, { display: "block", left: `${(x - pad) * k}px`, top: `${(y + BANNER - pad) * k}px`,
+  const top = (y + top0 - pad) * k;
+  $("hlTag").textContent = `${e.element_id} · ${e.name} · ${fmt(e.score)}`;
+  hl.classList.toggle("below", top < 34);
+  Object.assign(hl.style, { display: "block", left: `${(x - pad) * k}px`, top: `${top}px`,
     width: `${(w + pad * 2) * k}px`, height: `${(h + pad * 2) * k}px` });
+  drawZoom(img, x, y + top0, w, h);
+  if (reveal) {
+    const r = $("stage").getBoundingClientRect();
+    if (r.top < 60 || r.bottom > window.innerHeight) $("stage").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+window.addEventListener("resize", () => highlight(state.pinned));
+
+// Magnified close-up of the element (in the image's own pixels), with its box drawn in.
+function drawZoom(img, x, y, w, h) {
+  const c = $("zoomCanvas"), ctx = c.getContext("2d");
+  const side = Math.max(w, h) * 1.7 + 24;           // keep some context around the element
+  const cx = x + w / 2, cy = y + h / 2;
+  const sx = cx - side / 2, sy = cy - side / 2, s = c.width / side;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, sx, sy, side, side, 0, 0, c.width, c.height);
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#4a5bd4";
+  ctx.lineWidth = 4;
+  ctx.strokeRect((x - sx) * s - 4, (y - sy) * s - 4, w * s + 8, h * s + 8);
+  $("zoom").classList.add("on");
 }
 
 document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { state.set = t.dataset.set; renderGallery(); }));

@@ -162,6 +162,9 @@ export function buildReviewRecord({ draft, input, issue, reviewerAccountId, now 
       action,
     };
     if (d?.comment) out.comment = d.comment;
+    // Kept so clinician reviews can retrain the learned scoring layer (scoring-service learned.py).
+    if (typeof a.rule_score === 'number') out.rule_score = a.rule_score;
+    if (a.measurements && typeof a.measurements === 'object') out.measurements = a.measurements;
     return out;
   });
 
@@ -190,6 +193,7 @@ export function buildReviewRecord({ draft, input, issue, reviewerAccountId, now 
     synthetic: true,
   };
   if (draftComment) record.comment = draftComment;
+  if (draft.score?.model?.id) record.modelId = draft.score.model.id;
   return record;
 }
 

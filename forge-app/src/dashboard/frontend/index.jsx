@@ -25,6 +25,8 @@ import ForgeReconciler, {
   Text,
   Toggle,
   Label,
+  LineChart,
+  LoadingButton,
   xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
@@ -173,6 +175,7 @@ const Dashboard = ({ m }) => {
           <Tab>Overview</Tab>
           <Tab>By element</Tab>
           <Tab>Recent reviews</Tab>
+          <Tab>Learning</Tab>
         </TabList>
         <TabPanel>
           <Box xcss={tabPanelStyle}>
@@ -290,7 +293,175 @@ const Dashboard = ({ m }) => {
             </Section>
           </Box>
         </TabPanel>
+        <TabPanel>
+          <Box xcss={tabPanelStyle}>
+            <LearningTab />
+          </Box>
+        </TabPanel>
       </Tabs>
+    </Stack>
+  );
+};
+
+// ---------- Learning tab: the agent retrains from clinician reviews ----------
+const pctOrDash = (x) => (typeof x === 'number' ? `${Math.round(x * 100)}%` : '—');
+
+const LearningTab = () => {
+  const [res, setRes] = useState({ status: 'loading' });
+  const [busy, setBusy] = useState(null); // 'retrain' | 'mode'
+  const [flash, setFlash] = useState(null);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await invoke('getLearning');
+      setRes(r?.ok ? { status: 'ok', l: r.learning } : { status: 'error', message: r?.error?.message });
+    } catch (e) {
+      setRes({ status: 'error', message: 'Could not reach Constellate.' });
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const retrainNow = async () => {
+    setBusy('retrain');
+    setFlash(null);
+    try {
+      const r = await invoke('retrainModel');
+      if (r?.ok) {
+        setRes({ status: 'ok', l: r.learning });
+        setFlash({ appearance: r.activated ? 'success' : 'information', text: r.reason || 'Retrained.' });
+      } else setFlash({ appearance: 'error', text: r?.error?.message || 'Retraining failed.' });
+    } catch (e) {
+      setFlash({ appearance: 'error', text: 'Retraining failed. Try again in a moment.' });
+    }
+    setBusy(null);
+  };
+
+  const switchMode = async (mode) => {
+    setBusy('mode');
+    setFlash(null);
+    try {
+      const r = await invoke('setScoringMode', { mode });
+      if (r?.ok) {
+        setRes((prev) => ({ status: 'ok', l: { ...r.learning, remote: prev.l?.remote } }));
+        setFlash({
+          appearance: 'information',
+          text: mode === 'rules' ? 'The agent now scores with the rules only.' : 'The agent now uses its learned layer.',
+        });
+      } else setFlash({ appearance: 'error', text: r?.error?.message || 'Could not switch.' });
+    } catch (e) {
+      setFlash({ appearance: 'error', text: 'Could not switch. Try again in a moment.' });
+    }
+    setBusy(null);
+  };
+
+  if (res.status === 'loading') return <Spinner size="large" label="Loading learning status" />;
+  if (res.status === 'error') {
+    return (
+      <SectionMessage appearance="warning" title="Learning status unavailable">
+        <Text>{res.message || 'Try again in a moment.'}</Text>
+      </SectionMessage>
+    );
+  }
+  const l = res.l;
+  const history = l.history || [];
+  const last = history[history.length - 1];
+  const curve = history.flatMap((h, i) => {
+    const label = `#${i + 1} · ${h.reviews} reviews`;
+    const out = [];
+    if (typeof h.rules === 'number') out.push({ run: label, series: 'Rules alone', pct: Math.round(h.rules * 100) });
+    if (typeof h.retrained === 'number') out.push({ run: label, series: 'Learned layer (held out)', pct: Math.round(h.retrained * 100) });
+    return out;
+  });
+  const historyRows = history
+    .slice()
+    .reverse()
+    .map((h, i) => ({
+      key: `${h.at}-${i}`,
+      cells: [
+        { key: 'at', content: <Text>{fmtDate(h.at)}</Text> },
+        { key: 'reviews', content: <Text>{String(h.reviews)}</Text> },
+        { key: 'rules', content: <Text>{pctOrDash(h.rules)}</Text> },
+        { key: 'learned', content: <Text weight="semibold">{pctOrDash(h.retrained)}</Text> },
+        {
+          key: 'switched',
+          content: h.activated ? <Lozenge appearance="success">Switched on</Lozenge> : <Lozenge>Kept previous</Lozenge>,
+        },
+        { key: 'why', content: <Text size="small">{h.reason}</Text> },
+      ],
+    }));
+
+  return (
+    <Stack space="space.300">
+      <Section
+        title="How the agent learns from clinicians"
+        description="Each draft keeps the engine's measurements for all 18 elements. After every clinician review, the agent retrains a small learned layer on top of its rules, checks it on reviews it was not trained on, and only switches to it when it agrees with clinicians more often. Synthetic data."
+        after={
+          <Inline space="space.100" alignBlock="center">
+            <Button onClick={() => switchMode(l.mode === 'rules' ? 'learned' : 'rules')} isDisabled={!!busy}>
+              {l.mode === 'rules' ? 'Use learned layer' : 'Use rules only'}
+            </Button>
+            <LoadingButton appearance="primary" isLoading={busy === 'retrain'} isDisabled={!!busy} onClick={retrainNow}>
+              Retrain now
+            </LoadingButton>
+          </Inline>
+        }
+      >
+        {flash ? (
+          <SectionMessage appearance={flash.appearance}>
+            <Text>{flash.text}</Text>
+          </SectionMessage>
+        ) : null}
+        <Inline space="space.200" shouldWrap>
+          <Kpi label="Agent is scoring with" value={l.active?.kind === 'rules' ? 'Rules' : l.active?.kind === 'clinic' ? 'Clinic model' : 'Pre-trained'} hint={l.active?.label} />
+          <Kpi label="Reviews it can learn from" value={String(l.learnableReviews)} hint="Reviewed drafts that kept the engine's measurements" />
+          <Kpi
+            label="Held-out agreement (latest)"
+            value={pctOrDash(last?.retrained)}
+            hint={last ? `Rules alone: ${pctOrDash(last.rules)} on the same reviews` : 'Appears after the first retrain'}
+          />
+          <Kpi label="Last retrained" value={l.lastTrainedAt ? fmtDate(l.lastTrainedAt) : '—'} hint={`${l.lastTrainedReviews || 0} reviews at the time`} small />
+        </Inline>
+        {l.remote && l.remote.ok === false ? (
+          <SectionMessage appearance="warning">
+            <Text>{`The scoring service could not be reached to confirm which model it uses (${l.remote.error}).`}</Text>
+          </SectionMessage>
+        ) : null}
+        {l.remote?.synced ? (
+          <Text size="small" color="color.text.subtlest">The scoring service had restarted; it was re-synced with this site's model.</Text>
+        ) : null}
+      </Section>
+
+      <Section
+        title="Agreement with clinicians, retrain by retrain"
+        description="Share of element scores that matched the clinician's final score, measured only on reviews each model was not trained on."
+      >
+        {curve.length ? (
+          <LineChart data={curve} xAccessor="run" yAccessor="pct" colorAccessor="series" height={300} hideMenu showBorder={false} />
+        ) : (
+          <Text color="color.text.subtlest">No retraining yet. It runs automatically after each saved review, or press “Retrain now”.</Text>
+        )}
+      </Section>
+
+      <Section title="Retraining history" description="Newest first. A new model is only switched on when it beats the current one on held-out reviews.">
+        <DynamicTable
+          head={{
+            cells: [
+              { key: 'at', content: 'When' },
+              { key: 'reviews', content: 'Reviews' },
+              { key: 'rules', content: 'Rules alone' },
+              { key: 'learned', content: 'Learned (held out)' },
+              { key: 'switched', content: 'Result' },
+              { key: 'why', content: 'Why' },
+            ],
+          }}
+          rows={historyRows}
+          rowsPerPage={8}
+          emptyView={<Text color="color.text.subtlest">No retraining yet.</Text>}
+          label="Retraining history"
+        />
+      </Section>
     </Stack>
   );
 };

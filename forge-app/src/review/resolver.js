@@ -16,6 +16,8 @@ import {
   summaryLine,
 } from './logic.js';
 import { CHECK_FIRST, computeElementHistory, computeMetrics } from './metrics.js';
+import { ANNOTATION, imageSize, renderElementViews } from './highlight.js';
+import { learningSummary, loadState, retrain, setMode, syncRemote } from './learning.js';
 
 const MAX_IMAGE_BYTES = 3.5 * 1024 * 1024; // keep the invoke response well under the 5 MB payload limit
 const ISSUE_FIELDS = 'summary,labels,status,parent,attachment';
@@ -39,6 +41,26 @@ function pickAnnotatedAttachment(draft, attachments = []) {
   return annotated[0] || (wanted ? { id: wanted, filename: null, mimeType: 'image/png', size: null } : null);
 }
 
+/** Download an attachment's bytes as the app. Never throws. */
+async function downloadAttachment(attachment, maxBytes = MAX_IMAGE_BYTES) {
+  if (!attachment) return { status: 'missing' };
+  if (attachment.size && attachment.size > maxBytes) return { status: 'too_large' };
+  try {
+    let res = await api.asApp().requestJira(route`/rest/api/3/attachment/content/${attachment.id}?redirect=false`);
+    if (!res.ok) res = await api.asApp().requestJira(route`/rest/api/3/attachment/content/${attachment.id}`);
+    if (res.status === 404) return { status: 'missing' };
+    if (!res.ok) return { status: 'error', message: `HTTP ${res.status}` };
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length > maxBytes) return { status: 'too_large' };
+    const headerType = res.headers?.get?.('content-type');
+    const mime = (attachment.mimeType || headerType || 'image/png').split(';')[0].trim();
+    if (!mime.startsWith('image/')) return { status: 'error', message: `Unexpected type ${mime}` };
+    return { status: 'ok', buf, mime };
+  } catch (e) {
+    return { status: 'error', message: String(e?.message || e) };
+  }
+}
+
 /** Download an attachment and return it as a data: URI (UI Kit <Image> has no auth to fetch Jira media). */
 async function loadAnnotatedImage(attachment) {
   if (!attachment) return { status: 'missing' };
@@ -47,21 +69,9 @@ async function loadAnnotatedImage(attachment) {
     filename: attachment.filename || null,
     href: `/rest/api/3/attachment/content/${attachment.id}`,
   };
-  if (attachment.size && attachment.size > MAX_IMAGE_BYTES) return { ...base, status: 'too_large' };
-  try {
-    let res = await api.asApp().requestJira(route`/rest/api/3/attachment/content/${attachment.id}?redirect=false`);
-    if (!res.ok) res = await api.asApp().requestJira(route`/rest/api/3/attachment/content/${attachment.id}`);
-    if (res.status === 404) return { ...base, status: 'missing' };
-    if (!res.ok) return { ...base, status: 'error', message: `HTTP ${res.status}` };
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length > MAX_IMAGE_BYTES) return { ...base, status: 'too_large' };
-    const headerType = res.headers?.get?.('content-type');
-    const mime = (attachment.mimeType || headerType || 'image/png').split(';')[0].trim();
-    if (!mime.startsWith('image/')) return { ...base, status: 'error', message: `Unexpected type ${mime}` };
-    return { ...base, status: 'ok', dataUri: `data:${mime};base64,${buf.toString('base64')}` };
-  } catch (e) {
-    return { ...base, status: 'error', message: String(e?.message || e) };
-  }
+  const got = await downloadAttachment(attachment);
+  if (got.status !== 'ok') return { ...base, status: got.status, ...(got.message ? { message: got.message } : {}) };
+  return { ...base, status: 'ok', dataUri: `data:${got.mime};base64,${got.buf.toString('base64')}` };
 }
 
 function toErrorResult(e) {
@@ -103,6 +113,53 @@ export async function getReviewState({ payload, context }) {
     base.annotatedImage = await loadAnnotatedImage(pickAnnotatedAttachment(draft, f.attachment || []));
     return base;
   } catch (e) {
+    return toErrorResult(e);
+  }
+}
+
+/**
+ * "Show on drawing": a close-up and a locator image for one element of the current draft.
+ * Read-only, same trust model as getReviewState (signed issue key, reads as app).
+ */
+export async function getElementView({ payload, context }) {
+  try {
+    const issueKey = trustedIssueKey(payload, context);
+    const elementId = String(payload?.elementId || '');
+    if (!/^E\d{2}$/.test(elementId)) throw new PanelError('INVALID', 'Unknown rubric element.');
+    const issue = await fetchIssue(issueKey);
+    const f = issue.fields || {};
+    if (!isScoreItem(f.labels)) throw new PanelError('NOT_SCORE_ITEM', 'This work item is not a complex figure scoring item.');
+    const draft = await getIssueProperty(issueKey, PROPS.draftScore, 'app');
+    const el = draftElements(draft).find((e) => e.element_id === elementId);
+    if (!el) throw new PanelError('NOT_FOUND', `Element ${elementId} is not in the current draft.`);
+    if (payload?.runId && draft.runId && payload.runId !== draft.runId) {
+      throw new PanelError('STALE_DRAFT', 'The agent posted a newer draft. Reload the panel.');
+    }
+    const attachments = f.attachment || [];
+    const annotated = await downloadAttachment(pickAnnotatedAttachment(draft, attachments));
+    if (annotated.status !== 'ok') throw new PanelError('NO_IMAGE', 'The annotated drawing could not be loaded.');
+
+    // The engine shrinks drawings over 900 px; the element boxes need the original size to line up.
+    let originalSize = null;
+    const reported = draft.score?.image_size;
+    if (Array.isArray(reported) && reported.length === 2) {
+      originalSize = { width: Number(reported[0]), height: Number(reported[1]) };
+    } else {
+      const size = imageSize(annotated.buf);
+      const drawingSide = size ? Math.max(size.width - ANNOTATION.legend, size.height - ANNOTATION.banner) : 0;
+      if (drawingSide >= ANNOTATION.maxSide && draft.sourceAttachmentId) {
+        const src = attachments.find((a) => String(a.id) === String(draft.sourceAttachmentId))
+          || { id: draft.sourceAttachmentId };
+        const got = await downloadAttachment(src, 25 * 1024 * 1024);
+        if (got.status === 'ok') originalSize = imageSize(got.buf);
+      }
+    }
+    const views = renderElementViews(annotated.buf, el.bbox, originalSize);
+    return { ok: true, elementId, runId: draft.runId || null, ...views };
+  } catch (e) {
+    if (!(e instanceof PanelError) && /no location/.test(String(e?.message))) {
+      return { ok: false, error: { code: 'NO_LOCATION', message: e.message } };
+    }
     return toErrorResult(e);
   }
 }
@@ -175,7 +232,29 @@ export async function saveReview({ payload, context }) {
       comment = { ok: false, error: String(e?.message || e) };
     }
 
+    // Learn from this review (best effort, time-boxed: the review itself is already saved).
+    let learning = null;
+    if (record.decision !== DECISIONS.rejected) {
+      try {
+        const res = await retrain(await loadAllReviews(), { timeoutMs: 8000 });
+        const acc = res.report?.heldout_agreement || {};
+        learning = {
+          ok: true,
+          skipped: !!res.skipped,
+          activated: !!res.activated,
+          reviews: res.report?.reviews ?? 0,
+          rules: acc.rules ?? null,
+          retrained: acc.retrained ?? null,
+          reason: res.reason || res.report?.reason || '',
+        };
+      } catch (e) {
+        console.warn('retrain after review failed', e?.message || e);
+        learning = { ok: false, reason: 'The agent could not learn from this review right now; it will next time.' };
+      }
+    }
+
     return {
+      learning,
       ok: true,
       record,
       summary: summaryLine(record),
@@ -249,14 +328,61 @@ export async function getElementHistory({ payload, context }) {
   }
 }
 
+/** Learning tab: current model, history, and a re-sync of the scoring service with Forge's record. */
+export async function getLearning() {
+  try {
+    const [state, records] = await Promise.all([loadState(), loadAllReviews()]);
+    let remote = null;
+    try {
+      const s = await syncRemote(state);
+      remote = { ok: true, synced: s.synced, active: s.remote?.active || null, mode: s.remote?.mode || null };
+    } catch (e) {
+      remote = { ok: false, error: String(e?.message || e) };
+    }
+    return { ok: true, generatedAt: new Date().toISOString(), learning: learningSummary(state, records, remote) };
+  } catch (e) {
+    return toErrorResult(e);
+  }
+}
+
+export async function retrainModel() {
+  try {
+    const records = await loadAllReviews();
+    const res = await retrain(records);
+    return {
+      ok: true,
+      activated: !!res.activated,
+      skipped: !!res.skipped,
+      reason: res.reason || res.report?.reason || '',
+      learning: learningSummary(res.state, records, { ok: true, active: res.active?.active || res.active || null }),
+    };
+  } catch (e) {
+    if (e instanceof PanelError) return toErrorResult(e);
+    return { ok: false, error: { code: 'LEARNING', message: String(e?.message || e) } };
+  }
+}
+
+export async function setScoringMode({ payload }) {
+  try {
+    const { state } = await setMode(payload?.mode);
+    return { ok: true, learning: learningSummary(state, await loadAllReviews(), null) };
+  } catch (e) {
+    return { ok: false, error: { code: 'LEARNING', message: String(e?.message || e) } };
+  }
+}
+
 // Issue panel resolver (function `review-resolver`): issue-scoped calls only.
 const resolver = new Resolver();
 resolver.define('getReviewState', getReviewState);
 resolver.define('saveReview', saveReview);
 resolver.define('getElementHistory', getElementHistory);
+resolver.define('getElementView', getElementView);
 export const definitions = resolver.getDefinitions();
 
 // Dashboard resolver (function `dashboard-resolver`): aggregate metrics only, no issue access.
 const dashboardResolver = new Resolver();
 dashboardResolver.define('getDashboard', getDashboard);
+dashboardResolver.define('getLearning', getLearning);
+dashboardResolver.define('retrainModel', retrainModel);
+dashboardResolver.define('setScoringMode', setScoringMode);
 export const dashboardDefinitions = dashboardResolver.getDefinitions();

@@ -14,6 +14,7 @@ from app.agent.jira_client import JiraClient, JiraError
 from app.agent.pipeline import PipelineOutcome, PipelineRequest, run_pipeline
 from app.agent.scorer import ScoreFn, resolve_scorer
 from app.agent.task_store import TaskRecord, TaskStore
+from app.scoring import model_store
 
 log = logging.getLogger("constellate.agent")
 
@@ -54,7 +55,8 @@ class AgentService:
             log.warning("cannot start task %s: %s", rec.id, type(exc).__name__)
             return self.store.update(rec.id, state=a2a.AUTH_REQUIRED, message=msg)
         req = PipelineRequest(issue_ref=issue_ref, invocation_type=rec.invocation_type or "UNKNOWN",
-                              assigned_at=rec.created_at or a2a.now_iso(), site_url=ctx.site_url)
+                              assigned_at=rec.created_at or a2a.now_iso(), site_url=ctx.site_url,
+                              model=model_store.model_arg(ctx.install_key))
         rec = self.store.update(rec.id, state=a2a.WORKING, message=f"Scoring {rec.issue_key or issue_ref}…")
         task = asyncio.create_task(self._run(rec.id, req, jira))
         self._running[rec.id] = task
