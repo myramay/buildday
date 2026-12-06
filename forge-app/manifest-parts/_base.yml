@@ -4,5 +4,10 @@ app:
     name: nodejs24.x
     memoryMB: 512
     architecture: arm64
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   id: ari:cloud:ecosystem::app/1884e717-0ad0-4744-b067-49d3ada0f142
 modules: {}

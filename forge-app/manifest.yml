@@ -4,8 +4,153 @@ app:
     name: nodejs24.x
     memoryMB: 512
     architecture: arm64
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   id: ari:cloud:ecosystem::app/1884e717-0ad0-4744-b067-49d3ada0f142
 modules:
+  trigger:
+  - key: referral-created-trigger
+    function: referral-handler
+    events:
+    - avi:jira:created:issue
+    filter:
+      ignoreSelf: true
+  rovo:agent:
+  - key: intake-coordinator
+    name: Intake Coordinator
+    description: Helps clinicians and intake coordinators get a Constellate evaluation case ready (synthetic demo data). Checks completeness, flags parent/teacher rating differences, drafts reminders and builds the pre-assessment brief.
+    prompt: resource:intake-agent;prompts/intake-coordinator.txt
+    conversationStarters:
+    - What is still missing for this case?
+    - Summarize the status of this case
+    - Do the parent and teacher ratings disagree?
+    - Draft a reminder for the teacher form
+    - Generate the pre-assessment brief
+    actions:
+    - check-case-completeness
+    - flag-informant-conflicts
+    - draft-teacher-reminder
+    - summarize-case-status
+    - generate-preassessment-brief
+    skills:
+    - constellate-case-intake
+  action:
+  - key: check-case-completeness
+    name: Check case completeness
+    function: intake-completeness
+    actionVerb: GET
+    description: 'Checks a Constellate evaluation case (synthetic data): rating forms received, drawing attached, draft score produced, clinician review recorded, report status. Returns a checklist and what is still missing.
+
+      '
+    inputs:
+      caseKey:
+        title: Case key
+        type: string
+        required: false
+        description: The Jira key of the case, one of its child items, or its referral, e.g. CNST-10. Defaults to the work item the user is viewing.
+  - key: flag-informant-conflicts
+    name: Flag informant conflicts
+    function: intake-conflicts
+    actionVerb: GET
+    description: 'Compares parent and teacher rating domain scores for a Constellate case (synthetic data) and flags domains that differ by at least the threshold, with an explanation for the clinician to explore.
+
+      '
+    inputs:
+      caseKey:
+        title: Case key
+        type: string
+        required: false
+        description: The Jira key of the case or one of its child items, e.g. CNST-10. Defaults to the work item the user is viewing.
+      threshold:
+        title: Difference threshold
+        type: number
+        required: false
+        description: Minimum difference between parent and teacher domain scores (0-3 scale) to flag. Default 1.0.
+  - key: draft-teacher-reminder
+    name: Draft teacher reminder
+    function: intake-reminder
+    actionVerb: GET
+    description: 'Drafts a short, polite reminder asking the teacher to complete the teacher rating form for a Constellate case. Uses only the pseudonymous child ref, no personal details. Returns text only; nothing is sent.
+
+      '
+    inputs:
+      caseKey:
+        title: Case key
+        type: string
+        required: false
+        description: The Jira key of the case or one of its child items, e.g. CNST-10. Defaults to the work item the user is viewing.
+  - key: summarize-case-status
+    name: Summarize case status
+    function: intake-summary
+    actionVerb: GET
+    description: 'Concise status of a Constellate case (synthetic data) across its child items, including the complex figure scoring stage (draft pending clinician review or clinician-approved) and agreement.
+
+      '
+    inputs:
+      caseKey:
+        title: Case key
+        type: string
+        required: false
+        description: The Jira key of the case or one of its child items, e.g. CNST-10. Defaults to the work item the user is viewing.
+  - key: generate-preassessment-brief
+    name: Generate pre-assessment brief
+    function: intake-brief
+    actionVerb: CREATE
+    description: 'Creates or refreshes the Confluence pre-assessment brief for a Constellate case (synthetic data) and links it from the case. Falls back to a Jira comment if Confluence is unavailable.
+
+      '
+    inputs:
+      caseKey:
+        title: Case key
+        type: string
+        required: false
+        description: The Jira key of the case or one of its child items, e.g. CNST-10. Defaults to the work item the user is viewing.
+  rovo:skill:
+  - key: constellate-case-intake
+    source:
+      dir: skills/constellate-case-intake
+    dependencies:
+      tools:
+      - check-case-completeness
+      - flag-informant-conflicts
+      - draft-teacher-reminder
+      - summarize-case-status
+      - generate-preassessment-brief
+  graph:connector:
+  - key: constellate-graph
+    name: Constellate
+    icons:
+      light: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      dark: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+    capabilities:
+      replicatesPermissions: false
+      syncFidelity: append
+      supportsIncrementalSync: false
+    objectTypes:
+    - atlassian:document
+    datasource:
+      onConnectionChange:
+        function: graph-connection
+  function:
+  - key: referral-handler
+    handler: index.referralHandler
+  - key: intake-completeness
+    handler: index.checkCaseCompleteness
+  - key: intake-conflicts
+    handler: index.flagInformantConflicts
+  - key: intake-reminder
+    handler: index.draftTeacherReminder
+  - key: intake-summary
+    handler: index.summarizeCase
+  - key: intake-brief
+    handler: index.generatePreassessmentBrief
+  - key: graph-connection
+    handler: index.onGraphConnectionChange
+  - key: review-resolver
+    handler: index.reviewHandler
   jira:issuePanel:
   - key: constellate-review-panel
     resource: review-panel
@@ -22,17 +167,24 @@ modules:
       function: review-resolver
     render: native
     title: Constellate — Scoring Agreement
-  function:
-  - key: review-resolver
-    handler: index.reviewHandler
 resources:
+- key: intake-agent
+  path: resources/intake-agent
 - key: review-panel
   path: src/review/frontend/index.jsx
 - key: dashboard
   path: src/dashboard/frontend/index.jsx
 permissions:
   scopes:
+  - delete:object:jira
   - read:jira-user
   - read:jira-work
+  - read:object:jira
+  - read:page:confluence
+  - read:requesttype:jira-service-management
+  - read:servicedesk-request
+  - read:space:confluence
   - storage:app
   - write:jira-work
+  - write:object:jira
+  - write:page:confluence
