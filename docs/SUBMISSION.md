@@ -39,6 +39,12 @@ Constellate is a Forge app that turns an Atlassian site into a workspace for a p
 
    In our live run it drafted **22/36 at 76% overall confidence**.
 4. **The clinician decides.** In the **Constellate Review** issue panel (opened from the work item's *View app actions* menu) the clinician sees the annotated drawing next to the table and chooses Accept, Adjust or Reject for each element. Nothing is pre-accepted, and "Save review" stays disabled until all 18 elements have a decision. In our run the clinician adjusted one element (E08, small square: 0.5 → 1) and accepted the rest. The panel recorded "17/18 elements accepted unchanged; final total 22.5/36" and moved the item to **Scored**.
+
+   At the top of the panel, **Check these first** lists the elements the clinician should look at before the rest. An element appears there for either of two reasons:
+   - the agent's confidence is low
+   - the clinicians at this practice adjusted or rejected it in at least 25% of at least 3 past reviews (for example, "Clinicians adjusted this in 2 of 5 past reviews")
+
+   The panel works this out from the stored review records, so the agent's draft gets more useful the more a practice reviews. It is guidance only and never changes a score.
 5. **Trust you can measure.** The **Constellate — Scoring Agreement** page is built from the stored clinician review records. It shows:
    - items scored
    - % of elements accepted unchanged
@@ -46,7 +52,7 @@ Constellate is a Forge app that turns an Atlassian site into a workspace for a p
    - final − agent total
    - time from assignment to approval
    - draft rejection rate
-   - a per-element agreement bar chart and the hardest elements
+   - a decisions donut chart, a per-element agreement bar chart, and **Elements clinicians adjust most**
 
    A practice can see where the agent is reliable and where clinicians keep correcting it.
 6. **Intake on autopilot, in Rovo Chat.** The **Intake Coordinator** (`rovo:agent`) uses reusable actions to answer things like "What's missing for SYN-0002?" or, across every case, "Which cases have parent–teacher conflicts?". Cases can be named by their pseudonymous ref. In our run it reported that case CNST-6 (SYN-0002) was 3/8 complete and that the teacher form was missing, so parent–teacher differences couldn't be compared yet. It offered to draft a teacher reminder. When asked, it ran **Generate pre-assessment brief** (a CREATE action, confirmed by the user). That created the Confluence page "Pre-assessment brief — SYN-0007 (Synthetic)", linked from the Jira case.
@@ -159,8 +165,8 @@ We ship all three kinds of agent module, and they share one pipeline.
 
 | What | Module / key | Where judges see it |
 |---|---|---|
-| **Assignable agent** (A2A) | `rovo:agentConnector` `constellate-scoring-agent` ("Constellate Scoring Agent") | First enable the agent once (Agents → See all agents → search "Constellate" → open it → **Start session**). Then open CNST → "Score: Complex Figure — SYN-0003" → **Agents** button next to the status → **Constellate Scoring Agent**. Within about 10–30 s you'll see a comment with the per-element table and the annotated drawing, and the status changes to *Needs Clinician Review*. You can also @mention it in a comment. Video 0:35–1:35. |
-| **Chat agent** | `rovo:agent` `intake-coordinator` ("Intake Coordinator") | **Ask Rovo** (top right) → change agent → **Intake Coordinator**. Ask "What's missing for SYN-0002?", "Which cases have parent–teacher conflicts?" or "Generate the pre-assessment brief for SYN-0007" (then **Confirm**). Video 2:25–3:25. |
+| **Assignable agent** (A2A) | `rovo:agentConnector` `constellate-scoring-agent` ("Constellate Scoring Agent") | First enable the agent once (Agents → See all agents → search "Constellate" → open it → **Start session**). Then open CNST → "Score: Complex Figure — SYN-0003" → **Agents** button next to the status → **Constellate Scoring Agent**. Within about 10–30 s you'll see a comment with the per-element table and the annotated drawing, and the status changes to *Needs Clinician Review*. You can also @mention it in a comment. Video 0:10–1:55. |
+| **Chat agent** | `rovo:agent` `intake-coordinator` ("Intake Coordinator") | **Ask Rovo** (top right) → change agent → **Intake Coordinator**. Ask "What's missing for SYN-0002?", "Which cases have parent–teacher conflicts?" or "Generate the pre-assessment brief for SYN-0007" (then **Confirm**). Video 2:38–3:03. |
 | **Reusable actions** | `score-work-item`, `check-case-completeness`, `flag-informant-conflicts`, `draft-teacher-reminder`, `summarize-case-status`, `generate-preassessment-brief`, `list-cases` | **Rovo Studio → Agents → (any agent) → Actions**. `score-work-item` is the same scoring pipeline as the assignable agent, exposed as an action **any other Rovo agent can call** (for example "score CNST-12"). The Intake Coordinator uses all seven. |
 | **Reusable skill** (Preview) | `rovo:skill` `constellate-case-intake` | `forge-app/skills/constellate-case-intake/SKILL.md`. It packages the six intake actions and `score-work-item` with guidance on using them safely (synthetic, pseudonymous, no clinical determinations). The Intake Coordinator lists it under `skills`. |
 
@@ -254,6 +260,7 @@ Published automated scorers for the original Rey figure, tested on real drawings
 - **Installation link:** https://developer.atlassian.com/console/install/1884e717-0ad0-4744-b067-49d3ada0f142?signature=AYABeNacOCgl2n5h1uqi55KJRfgAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB%2FKxIOCK3CcOJzCZhbUglWQAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLPVgh6zOHsCDQrFAwIBEIA7k%2F4C8T0FcdxKfhldILzJoDN0CrBhLZAXPkMy3ESjT7fNNgB4hVkPfmajdKjrLSCOrUotj9RYZ1vrAwkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEMD0CGaG83rDpY22%2FMIe8rAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMOI%2BIJlTPob4mglSXAgEQgDvvVRpcf6%2FaZRp5cnEEiGVBCGuQMGRSZhusppNX%2BWCgH4NTCxe828tqm%2FtVgEEOkd710STSJyg0tzGfjAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAWCi8bI3KzlciQytMeBSx%2FYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxCQNE1SCb1mo3w2AACARCAO9b0kpe7U7v3i4eZsVbS2DTFkTbk%2FztuEGDlsrYFnzzhgzI7WSwFylVk%2BKxFEoK5Uig%2FswJ6vq8A7NqAAgAAAAAMAAAQAAAAAAAAAAAAAAAAAD3aMNjyRO%2Bcqn2LyXrndbP%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKcnfWC2LG31k0kiERGYri8yYQ%2B1%2FyJVgmJQR9ByJLpVbol%2FCqtMFuSCRN7ZtEoyXzrRcgDJ15C4YmFaJvfCJtB0G4%3D&product=jira&product=confluence
 - **Judge install and test guide:** [`docs/JUDGE_INSTRUCTIONS.md`](JUDGE_INSTRUCTIONS.md). It takes about 10 minutes to install and set up with **Constellate Setup → Load synthetic demo data**, then a 5-minute guided test.
 - **Demo video:** {{YOUTUBE_LINK}}
+- **Project page:** https://constellate-scoring.fly.dev/
 - **Code:** https://github.com/myramay/buildday/tree/codegeist-forge
 
 ## Built with
