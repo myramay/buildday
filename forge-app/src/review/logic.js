@@ -3,6 +3,8 @@
 import {
   DECISIONS,
   LABELS,
+  SCORE_LABELS,
+  SCORE_TRIALS,
   MAX_TOTAL,
   RUBRIC_VERSION,
   SCORE_VALUES,
@@ -56,7 +58,38 @@ export function parseScore(v) {
 }
 
 export function isScoreItem(labels) {
-  return Array.isArray(labels) && labels.includes(LABELS.scoreCfig);
+  return Array.isArray(labels) && SCORE_LABELS.some((l) => labels.includes(l));
+}
+
+/** Which administration a score item is: 'copy' | 'immediate' | 'delayed' (null if not a score item). */
+export function trialOf(labels) {
+  if (!Array.isArray(labels)) return null;
+  return SCORE_TRIALS.find((t) => labels.includes(t.label))?.trial || null;
+}
+
+/**
+ * Recall profile for a case from its score items: [{trial, key, total, source}] -> tiles + retention.
+ * Final (clinician-reviewed) totals are preferred over agent drafts. Retention is recall / copy. Pure.
+ */
+export function computeTrialProfile(items) {
+  const byTrial = {};
+  for (const it of items || []) if (it?.trial && !byTrial[it.trial]) byTrial[it.trial] = it;
+  const trials = SCORE_TRIALS.map((t) => {
+    const it = byTrial[t.trial] || null;
+    return {
+      trial: t.trial,
+      name: t.name,
+      key: it?.key || null,
+      total: typeof it?.total === 'number' ? it.total : null,
+      source: typeof it?.total === 'number' ? it.source : null,
+    };
+  });
+  const copy = trials[0].total;
+  for (const t of trials.slice(1)) {
+    t.retention = typeof t.total === 'number' && typeof copy === 'number' && copy > 0 ? t.total / copy : null;
+  }
+  const scored = trials.filter((t) => typeof t.total === 'number').length;
+  return { trials, scored, hasRecallItems: trials.slice(1).some((t) => t.key) };
 }
 
 /** Agent elements from a draftScore property value, in rubric order. */

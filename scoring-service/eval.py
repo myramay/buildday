@@ -167,7 +167,7 @@ def main():
                       if meta else None}, indent=1))
     if not a.no_write:
         name = set_dir.relative_to(HERE) if set_dir.is_relative_to(HERE) else set_dir
-        (HERE / "EVAL_RESULTS.md").write_text(report_md(r, str(name), rules if meta else None, meta),
+        (HERE / "EVAL_RESULTS.md").write_text(report_md(r, Path(name).as_posix(), rules if meta else None, meta),
                                              encoding="utf-8")
         print("wrote EVAL_RESULTS.md")
 

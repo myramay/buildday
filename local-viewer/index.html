@@ -133,6 +133,7 @@
   .p1 { background: var(--s1-bg); color: var(--s1); }
   .p05 { background: var(--s05-bg); color: var(--s05); }
   .p0 { background: var(--s0-bg); color: var(--s0); }
+  .rulesaid { font-size: 10.5px; color: var(--faint); margin-top: 3px; white-space: nowrap; }
   .conf { width: 70px; }
   .bar { height: 6px; border-radius: 3px; background: #eef1f6; overflow: hidden; margin-top: 7px; }
   .bar i { display: block; height: 100%; border-radius: 3px; }
@@ -363,7 +364,8 @@ function render() {
     const miss = t && t[e.element_id] !== e.score;
     return `<tr class="row ${miss ? "miss" : ""}" data-i="${i}">
       <td class="pname"><div><span class="id">${esc(e.element_id)}</span><b>${esc(e.name)}</b></div><div class="note">${esc(e.note)}</div></td>
-      <td>${pill(e.score)}</td>
+      <td>${pill(e.score)}${typeof e.rule_score === "number" && e.rule_score !== e.score
+        ? `<div class="rulesaid" title="The learned layer changed the rule-based score">rules: ${fmt(e.rule_score)}</div>` : ""}</td>
       ${t ? `<td>${t[e.element_id] !== undefined ? pill(t[e.element_id]) : "–"}</td>` : ""}
       <td class="conf"><span>${Math.round(e.confidence * 100)}%</span><div class="bar"><i style="width:${e.confidence * 100}%;background:${confColor(e.confidence)}"></i></div></td>
     </tr>`;

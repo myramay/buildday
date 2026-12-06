@@ -531,7 +531,7 @@ def _stretch2(axis_deg: float, f: float) -> np.ndarray:
 
 RESCUE_MATS = ([_rot2(a) for a in (-50, -35, -20, 20, 35, 50)]
                + [_stretch2(ax, f) for ax in (0, 45, 90, 135) for f in (0.55, 1.75)])
-RESCUE_RECALL = 0.60          # stronger than PRESENT_RECALL: rotated templates fit more stray ink
+RESCUE_RECALL = 0.85          # much stronger than PRESENT_RECALL: below this, rescued fits were mostly stray ink
 RESCUE_PRECISION = 0.50
 
 

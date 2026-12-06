@@ -328,6 +328,36 @@ function useElementViews(issueKey, runId) {
   return { viewFor, toggle };
 }
 
+/** Copy vs immediate vs delayed recall for this case: totals and how much was retained. */
+const RecallProfile = ({ profile, currentKey }) => {
+  if (!profile || (!profile.hasRecallItems && profile.scored < 2)) return null;
+  return (
+    <Card>
+      <Stack space="space.150">
+        <CardTitle
+          title="Recall profile"
+          description="The same figure drawn three times: copied, then from memory right away and after a delay. Clinician-reviewed totals are used where available, otherwise the agent's draft. Synthetic data."
+        />
+        <Inline space="space.150" shouldWrap>
+          {profile.trials.map((t) => (
+            <ScoreTile
+              key={t.trial}
+              label={`${t.name}${t.key === currentKey ? ' (this item)' : ''}`}
+              value={typeof t.total === 'number' ? `${formatScore(t.total)} / ${MAX_TOTAL}` : '—'}
+              hint={[
+                typeof t.retention === 'number' ? `${pct(t.retention)} of the copy` : null,
+                t.source === 'final' ? 'clinician reviewed' : t.source === 'draft' ? 'agent draft' : t.key ? 'not scored yet' : 'no work item',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
+          ))}
+        </Inline>
+      </Stack>
+    </Card>
+  );
+};
+
 // ---------- review form ----------
 function initialDecisions(existing) {
   const out = {};
@@ -774,6 +804,23 @@ const App = () => {
     };
   }, [issueKey, wantsHistory]);
 
+  // Recall profile (copy / immediate / delayed) for the case; optional, never blocks the panel.
+  const [trialProfile, setTrialProfile] = useState(null);
+  const isScore = !!state?.isScoreItem;
+  const reviewRev = state?.existingReview?.revision || 0;
+  useEffect(() => {
+    if (!issueKey || !isScore) return undefined;
+    let cancelled = false;
+    invoke('getTrialProfile', { issueKey })
+      .then((res) => {
+        if (!cancelled && res?.ok) setTrialProfile(res.profile);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [issueKey, isScore, reviewRev]);
+
   const onSaved = (res) => {
     const t = res.transition;
     let message;
@@ -856,6 +903,7 @@ const App = () => {
   return (
     <Stack space="space.300">
       <Header state={state} />
+      <RecallProfile profile={trialProfile} currentKey={state.issue?.key} />
       {flash ? (
         <SectionMessage appearance={flash.appearance} title="Review saved">
           <Stack space="space.075">

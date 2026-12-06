@@ -331,6 +331,77 @@ def generate_drawing(seed: int, profile: str = "typical") -> tuple[bytes, dict]:
     return buf.getvalue(), gt
 
 
+# ---------------------------------------------------------------- recall trials
+# Complex-figure tests are usually given three times: copy, immediate recall (a few minutes later)
+# and delayed recall (about 20-30 minutes later, without warning). Memory drawings keep the overall
+# structure better than the small details; most is lost between copy and immediate recall, and the
+# delayed drawing is usually close to the immediate one. These numbers are our
+# own illustrative choices for synthetic data, not published norms.
+TRIALS = ("copy", "immediate", "delayed")
+RECALL_RULES = {
+    #             P(forget) frame, detail   P(one step worse)
+    "immediate": {"forget": (0.08, 0.32), "worse": 0.30},
+    "delayed": {"forget": (0.02, 0.07), "worse": 0.10},   # applied to the immediate drawing: a small further loss
+}
+WORSE = {"accurate": ("distorted", "misplaced"), "distorted": ("distorted+misplaced",),
+         "misplaced": ("distorted+misplaced",), "distorted+misplaced": ("distorted+misplaced",)}
+
+
+def _recall_state(el, copy_state: str, trial: str, rng) -> str:
+    rule = RECALL_RULES[trial]
+    if copy_state == "omitted":
+        return "omitted"           # what was never copied is not recalled
+    p_forget = rule["forget"][0 if el.frame else 1]
+    if el.id != "E01" and rng.random() < p_forget:
+        return "omitted"
+    if rng.random() < rule["worse"]:
+        nxt = WORSE[copy_state]
+        state = str(nxt[int(rng.integers(len(nxt)))])
+        return "distorted" if el.id == "E01" else state  # the frame can only be distorted
+    return copy_state
+
+
+def _render_states(states: dict, seed_key, faint: bool) -> tuple[bytes, list, dict]:
+    rng = np.random.default_rng(seed_key)
+    per_element, strokes_by_el = [], {}
+    for el in ELEMENTS:
+        state = states[el.id]
+        detail = {}
+        strokes = [s.copy() for s in el.strokes]
+        if state != "omitted":
+            if "distorted" in state:
+                strokes, detail["distortion"] = distort(el, strokes, rng)
+            strokes = accurate(el, strokes, rng)
+            if "misplaced" in state:
+                strokes, v = misplace(el, strokes, rng)
+                detail["offset"] = [round(float(v[0]), 3), round(float(v[1]), 3)]
+            strokes_by_el[el.id] = strokes
+        per_element.append({"element_id": el.id, "score": SCORE_OF_STATE[state], "state": state, **detail})
+    img, xform = render(strokes_by_el, rng, faint)
+    buf = io.BytesIO()
+    Image.fromarray(img).save(buf, format="PNG", optimize=True)
+    return buf.getvalue(), per_element, xform
+
+
+def generate_trials(seed: int, profile: str = "typical") -> dict[str, tuple[bytes, dict]]:
+    """Copy, immediate-recall and delayed-recall drawings by the same synthetic child.
+
+    The copy is exactly generate_drawing(seed, profile). Each recall drawing starts from the copy's
+    element states, forgets some elements (details more often than the frame) and draws others worse.
+    """
+    copy_png, copy_gt = generate_drawing(seed, profile)
+    out = {"copy": (copy_png, {**copy_gt, "trial": "copy"})}
+    states = {e["element_id"]: e["state"] for e in copy_gt["per_element"]}
+    for k, trial in enumerate(("immediate", "delayed"), 1):
+        rng = np.random.default_rng([seed, 900 + k])
+        states = {el.id: _recall_state(el, states[el.id], trial, rng) for el in ELEMENTS}
+        png, per, xform = _render_states(states, [seed, 950 + k], PROFILES[profile]["faint"])
+        out[trial] = (png, {"seed": seed, "profile": profile, "trial": trial, "synthetic": True, "per_element": per,
+                            "total_score": float(sum(e["score"] for e in per)),
+                            "render": {kk: round(v, 2) for kk, v in xform.items()}})
+    return out
+
+
 # ---------------------------------------------------------------- CLI
 EVAL_PLAN = [("complete", 6), ("typical", 8), ("sparse", 5), ("distorted", 6), ("faint", 5)]
 SEED_PLAN = ["complete", "typical", "typical", "distorted", "sparse", "faint", "typical", "distorted"]

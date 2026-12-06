@@ -11,8 +11,10 @@ import {
   trustedIssueKey,
   buildReviewRecord,
   buildSummaryAdf,
+  computeTrialProfile,
   draftElements,
   isScoreItem,
+  trialOf,
   summaryLine,
 } from './logic.js';
 import { CHECK_FIRST, computeElementHistory, computeMetrics } from './metrics.js';
@@ -112,6 +114,38 @@ export async function getReviewState({ payload, context }) {
     base.draft = draft;
     base.annotatedImage = await loadAnnotatedImage(pickAnnotatedAttachment(draft, f.attachment || []));
     return base;
+  } catch (e) {
+    return toErrorResult(e);
+  }
+}
+
+/**
+ * Recall profile for the case this score item belongs to: copy, immediate and delayed recall totals
+ * (clinician final when reviewed, otherwise the agent draft) and retention relative to the copy.
+ */
+export async function getTrialProfile({ payload, context }) {
+  try {
+    const issueKey = trustedIssueKey(payload, context);
+    const issue = await fetchIssue(issueKey);
+    const caseKey = issue.fields?.parent?.key;
+    if (!caseKey) return { ok: true, profile: null };
+    const jql = `parent = "${caseKey}" ORDER BY created ASC`;
+    const res = await api.asApp().requestJira(route`/rest/api/3/search/jql?jql=${jql}&fields=labels,summary&maxResults=20`);
+    if (!res.ok) throw new PanelError('JIRA_ERROR', `Could not list the items of ${caseKey} (HTTP ${res.status}).`);
+    const subtasks = (await res.json()).issues || [];
+    const items = [];
+    for (const s of subtasks) {
+      const trial = trialOf(s.fields?.labels);
+      if (!trial) continue;
+      const [draft, review] = await Promise.all([
+        getIssueProperty(s.key, PROPS.draftScore, 'app'),
+        kvs.get(KVS.review(String(s.id))),
+      ]);
+      const reviewed = review && review.decision !== DECISIONS.rejected && (!draft?.runId || review.runId === draft.runId);
+      const total = reviewed ? review.finalTotal : draft?.score?.total_score;
+      items.push({ trial, key: s.key, total: typeof total === 'number' ? total : null, source: reviewed ? 'final' : draft ? 'draft' : null });
+    }
+    return { ok: true, caseKey, profile: computeTrialProfile(items) };
   } catch (e) {
     return toErrorResult(e);
   }
@@ -377,6 +411,7 @@ resolver.define('getReviewState', getReviewState);
 resolver.define('saveReview', saveReview);
 resolver.define('getElementHistory', getElementHistory);
 resolver.define('getElementView', getElementView);
+resolver.define('getTrialProfile', getTrialProfile);
 export const definitions = resolver.getDefinitions();
 
 // Dashboard resolver (function `dashboard-resolver`): aggregate metrics only, no issue access.

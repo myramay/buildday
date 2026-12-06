@@ -15,6 +15,7 @@ import { ensureJsm } from './jsm.js';
 import { ensureConfluence } from './confluence.js';
 import { getProjectKey } from './config.js';
 import { seedSummary, runSeedStep, runRemoveStep } from '../seed/runner.js';
+import { recallPlan, runRecallStep } from '../seed/recall.js';
 import { fail } from './http.js';
 
 const resolver = new Resolver();
@@ -53,5 +54,9 @@ resolver.define(
 );
 
 resolver.define('removeStep', safe(async () => runRemoveStep()));
+
+// Optional: recall trials (immediate + delayed recall work items with drawings) for the demo cases.
+resolver.define('recallPlan', safe(async () => recallPlan()));
+resolver.define('recallStep', safe(async ({ payload }) => runRecallStep({ index: Number(payload?.index) })));
 
 export const setupHandler = resolver.getDefinitions();

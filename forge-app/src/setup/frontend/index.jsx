@@ -190,6 +190,27 @@ const App = () => {
     }
   };
 
+  const addRecallTrials = async () => {
+    setBusy('recall');
+    setResults((p) => ({ ...p, recall: [] }));
+    try {
+      const plan = await invoke('recallPlan');
+      const n = plan?.steps || 0;
+      for (let i = 0; i < n; i++) {
+        const r = await invoke('recallStep', { index: i });
+        append('recall', r?.lines);
+        if (!r?.ok) {
+          append('recall', [{ level: 'error', text: 'Stopped. Fix the problem above and press the button again — finished cases are skipped.' }]);
+          break;
+        }
+      }
+    } catch (e) {
+      append('recall', [{ level: 'error', text: String(e?.message || e) }]);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const removeDemoData = async () => {
     setBusy('remove');
     setResults((p) => ({ ...p, remove: [] }));
@@ -473,6 +494,18 @@ const App = () => {
           <Text>
             "Remove demo data" deletes only work items labelled synthetic in the configured project, plus the seeded review records.
           </Text>
+        </StepCard>
+
+        <StepCard
+          title="6. Optional: add recall trials"
+          description="For the demo cases with a copy drawing, adds “Score: Immediate Recall” and “Score: Delayed Recall” work items with the same synthetic child's drawings from memory. Assign them to the Constellate Scoring Agent; the review panel then shows the recall profile (copy vs immediate vs delayed). Run step 5 first."
+        >
+          <Inline space="space.100">
+            <LoadingButton isLoading={busy === 'recall'} isDisabled={!!busy && busy !== 'recall'} onClick={addRecallTrials}>
+              Add recall trials
+            </LoadingButton>
+          </Inline>
+          <Results lines={results.recall} />
         </StepCard>
       </Stack>
     </Box>
