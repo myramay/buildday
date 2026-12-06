@@ -21,6 +21,7 @@ import ForgeReconciler, {
   List,
   ListItem,
   Spinner,
+  xcss,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -67,19 +68,43 @@ const Checklist = ({ title, items }) => {
   );
 };
 
-const StepCard = ({ title, description, children }) => (
-  <Box
-    xcss={{
-      padding: 'space.200',
-      borderRadius: 'border.radius',
-      borderWidth: 'border.width',
-      borderStyle: 'solid',
-      borderColor: 'color.border',
-    }}
-  >
-    <Stack space="space.100">
-      <Heading as="h3">{title}</Heading>
-      <Text>{description}</Text>
+// Design tokens only (xcss); see docs/review-ui.md "Visual design".
+const pageStyle = xcss({ padding: 'space.400', maxWidth: '1100px' });
+const heroStyle = xcss({
+  backgroundColor: 'elevation.surface.sunken',
+  borderRadius: 'radius.large',
+  padding: 'space.400',
+});
+const cardStyle = xcss({
+  backgroundColor: 'elevation.surface.raised',
+  borderColor: 'color.border',
+  borderStyle: 'solid',
+  borderWidth: 'border.width',
+  borderRadius: 'radius.large',
+  boxShadow: 'elevation.shadow.raised',
+  padding: 'space.300',
+});
+const readyCardStyle = xcss({
+  backgroundColor: 'elevation.surface.raised',
+  borderColor: 'color.border.success',
+  borderStyle: 'solid',
+  borderWidth: 'border.width',
+  borderRadius: 'radius.large',
+  boxShadow: 'elevation.shadow.raised',
+  padding: 'space.300',
+});
+
+const Card = ({ children }) => <Box xcss={cardStyle}>{children}</Box>;
+
+/** One setup step, rendered like a stepper card: title + state lozenge, description, then controls. */
+const StepCard = ({ title, description, state, ready, children }) => (
+  <Box xcss={ready ? readyCardStyle : cardStyle}>
+    <Stack space="space.150">
+      <Inline spread="space-between" alignBlock="center" shouldWrap>
+        <Heading as="h3" size="small">{title}</Heading>
+        {state || null}
+      </Inline>
+      <Text color="color.text.subtle">{description}</Text>
       {children}
     </Stack>
   </Box>
@@ -187,6 +212,19 @@ const App = () => {
   const loadedCount = s?.seed?.loaded?.filter((c) => c.finished).length || 0;
   const planned = s?.seed?.plannedCases?.length || 8;
 
+  // Per-step readiness (display only; mirrors the status table below).
+  const ready = s
+    ? {
+        project: !!(s.project.exists && s.project.configured),
+        statuses: !!(s.statuses.checked && !s.statuses.missing.length),
+        jsm: !!s.jsm.automated,
+        confluence: !!s.confluence.available,
+        seed: loadedCount === planned,
+      }
+    : null;
+  const requiredDone = ready ? [ready.project, ready.statuses, ready.seed].filter(Boolean).length : 0;
+  const stepState = (key, okText, noText) => (ready ? yes(ready[key], okText, noText) : null);
+
   const statusRows = s
     ? [
         {
@@ -272,135 +310,172 @@ const App = () => {
   });
 
   return (
-    <Stack space="space.300">
-      <Heading as="h1">Constellate Setup</Heading>
-      <SectionMessage appearance="information" title="Synthetic data only">
-        <Text>
-          {s?.syntheticNotice ||
-            'Synthetic demo only. Every case uses a pseudonymous SYN- reference and is labelled "synthetic". No real people or clinical records.'}
-        </Text>
-        <Text>Constellate produces draft scores for clinician review. The clinician always makes the final scoring decision.</Text>
-      </SectionMessage>
+    <Box xcss={pageStyle}>
+      <Stack space="space.300">
+        <Box xcss={heroStyle}>
+          <Stack space="space.200">
+            <Inline space="space.100" alignBlock="center" shouldWrap>
+              <Lozenge appearance="discovery" isBold>Synthetic</Lozenge>
+              <Text size="small" weight="medium" color="color.text.subtle">Constellate · Admin</Text>
+            </Inline>
+            <Heading as="h1" size="xxlarge">Constellate Setup</Heading>
+            <Text color="color.text.subtle">
+              Prepare a Jira site for the demo: project, workflow statuses, optional referral intake and Confluence space, then the
+              synthetic demo data.
+            </Text>
+            {ready ? (
+              <Stack space="space.100">
+                <Inline spread="space-between" alignBlock="center">
+                  <Text size="small" weight="medium">{`${requiredDone} of 3 required steps ready`}</Text>
+                  <Text size="small" color="color.text.subtlest">Steps 3 and 4 are optional</Text>
+                </Inline>
+                <ProgressBar value={requiredDone / 3} appearance={requiredDone === 3 ? 'success' : 'default'} ariaLabel={`${requiredDone} of 3 required setup steps ready`} />
+              </Stack>
+            ) : null}
+          </Stack>
+        </Box>
+        <SectionMessage appearance="information" title="Synthetic data only">
+          <Text>
+            {s?.syntheticNotice ||
+              'Synthetic demo only. Every case uses a pseudonymous SYN- reference and is labelled "synthetic". No real people or clinical records.'}
+          </Text>
+          <Text>Constellate produces draft scores for clinician review. The clinician always makes the final scoring decision.</Text>
+        </SectionMessage>
 
-      <Stack space="space.100">
-        <Inline space="space.200" alignBlock="center">
-          <Heading as="h2">Status</Heading>
-          <Button appearance="subtle" onClick={refresh} isDisabled={loadingStatus}>
-            Refresh
-          </Button>
-          {loadingStatus && <Spinner size="small" />}
-        </Inline>
-        {s && (
-          <DynamicTable
-            head={{ cells: [{ key: 'a', content: 'Component' }, { key: 'b', content: 'State' }, { key: 'c', content: 'Details' }] }}
-            rows={statusRows}
-          />
-        )}
-        <Results lines={results.status} />
-        {s?.warnings?.length > 0 && (
-          <SectionMessage appearance="warning" title="Recorded setup warnings">
-            <List type="unordered">
-              {s.warnings.map((w, i) => (
-                <ListItem key={i}>{w}</ListItem>
-              ))}
-            </List>
-          </SectionMessage>
-        )}
+        <Card>
+          <Stack space="space.150">
+            <Inline space="space.200" alignBlock="center">
+              <Heading as="h2" size="medium">Status</Heading>
+              <Button appearance="subtle" onClick={refresh} isDisabled={loadingStatus}>
+                Refresh
+              </Button>
+              {loadingStatus && <Spinner size="small" />}
+            </Inline>
+            {s && (
+              <DynamicTable
+                head={{ cells: [{ key: 'a', content: 'Component' }, { key: 'b', content: 'State' }, { key: 'c', content: 'Details' }] }}
+                rows={statusRows}
+              />
+            )}
+            <Results lines={results.status} />
+            {s?.warnings?.length > 0 && (
+              <SectionMessage appearance="warning" title="Recorded setup warnings">
+                <List type="unordered">
+                  {s.warnings.map((w, i) => (
+                    <ListItem key={i}>{w}</ListItem>
+                  ))}
+                </List>
+              </SectionMessage>
+            )}
+          </Stack>
+        </Card>
+
+        <Stack space="space.050">
+          <Heading as="h2" size="medium">Setup steps</Heading>
+          <Text color="color.text.subtle">Run the steps in order. Each step is safe to run again: it checks what exists and only adds what is missing.</Text>
+        </Stack>
+
+        <StepCard
+          title="1. Create / verify project"
+          state={stepState('project')}
+          ready={ready?.project}
+          description='Creates the Jira project "Constellate Evaluations (Synthetic)" (needs Jira admin), or adopts an existing project with this key. Stores the key for the whole app.'
+        >
+          <Label labelFor="projectKey">Project key</Label>
+          <Textfield id="projectKey" name="projectKey" value={projectKey} onChange={(e) => setProjectKey(String(e.target.value || '').toUpperCase())} />
+          <Inline>
+            <LoadingButton appearance="primary" isLoading={busy === 'project'} isDisabled={!!busy && busy !== 'project'} onClick={() => runStep('project', 'createProject', { projectKey })}>
+              Create / verify project
+            </LoadingButton>
+          </Inline>
+          <Results lines={results.project} />
+        </StepCard>
+
+        <StepCard
+          title="2. Create workflow statuses"
+          state={stepState('statuses', 'Ready', 'Fallback')}
+          ready={ready?.statuses}
+          description='Adds "Needs Clinician Review" and "Scored" to the project workflow with "any status → here" transitions. If Jira will not allow it, a manual checklist appears; the app keeps working with fallback statuses.'
+        >
+          <Inline>
+            <LoadingButton isLoading={busy === 'statuses'} isDisabled={!!busy && busy !== 'statuses'} onClick={() => runStep('statuses', 'createStatuses')}>
+              Create workflow statuses
+            </LoadingButton>
+          </Inline>
+          <Results lines={results.statuses} />
+          <Checklist title="Manual checklist: workflow statuses" items={s?.statuses?.checklist} />
+        </StepCard>
+
+        <StepCard
+          title="3. Create referral intake (JSM) — optional"
+          state={stepState('jsm', 'Ready', 'Optional')}
+          ready={ready?.jsm}
+          description='Best effort: creates the service space "Constellate Referrals" and the request type "Evaluation referral". Not needed for the demo path.'
+        >
+          <Inline>
+            <LoadingButton isLoading={busy === 'jsm'} isDisabled={!!busy && busy !== 'jsm'} onClick={() => runStep('jsm', 'createJsm')}>
+              Create referral intake (JSM)
+            </LoadingButton>
+          </Inline>
+          <Results lines={results.jsm} />
+          <Checklist title="Manual checklist: JSM referral intake" items={s?.jsm?.checklist} />
+        </StepCard>
+
+        <StepCard
+          title="4. Confluence space — optional"
+          state={stepState('confluence', 'Ready', 'Optional')}
+          ready={ready?.confluence}
+          description="Where pre-assessment briefs are published. Needs the app installed on Confluence too; otherwise briefs are posted as Jira comments."
+        >
+          <Label labelFor="spaceKey">Confluence space key</Label>
+          <Textfield id="spaceKey" name="spaceKey" value={spaceKey} onChange={(e) => setSpaceKey(String(e.target.value || ''))} />
+          <Inline>
+            <LoadingButton isLoading={busy === 'confluence'} isDisabled={!!busy && busy !== 'confluence'} onClick={() => runStep('confluence', 'setupConfluence', { spaceKey })}>
+              Save / create Confluence space
+            </LoadingButton>
+          </Inline>
+          <Results lines={results.confluence} />
+          <Checklist title="Manual checklist: Confluence" items={s?.confluence?.checklist} />
+        </StepCard>
+
+        <StepCard
+          title="5. Load synthetic demo data"
+          state={ready ? yes(ready.seed, 'Loaded', loadedCount ? 'Partial' : 'Not loaded') : null}
+          ready={ready?.seed}
+          description="Creates 8 synthetic cases (SYN-0001 … SYN-0008) at different stages: new referral, missing teacher form, two drawings ready to assign to the Constellate Scoring Agent, two drafts waiting for clinician review, and two completed reviews for the agreement dashboard."
+        >
+          <Inline space="space.100">
+            <LoadingButton appearance="primary" isLoading={busy === 'seed'} isDisabled={!!busy && busy !== 'seed'} onClick={loadDemoData}>
+              Load synthetic demo data
+            </LoadingButton>
+            <LoadingButton appearance="danger" isLoading={busy === 'remove'} isDisabled={!!busy && busy !== 'remove'} onClick={removeDemoData}>
+              Remove demo data
+            </LoadingButton>
+          </Inline>
+          {busy === 'seed' && progress !== null && <ProgressBar value={progress} ariaLabel="Loading synthetic demo data" />}
+          <Results lines={results.seed} />
+          <Results lines={results.remove} />
+          {caseRows.length > 0 && (
+            <DynamicTable
+              caption="Synthetic cases"
+              head={{
+                cells: [
+                  { key: 'ref', content: 'Ref' },
+                  { key: 'stage', content: 'Stage' },
+                  { key: 'case', content: 'Case' },
+                  { key: 'score', content: 'Scoring item' },
+                  { key: 'state', content: 'State' },
+                ],
+              }}
+              rows={caseRows}
+            />
+          )}
+          <Text>
+            "Remove demo data" deletes only work items labelled synthetic in the configured project, plus the seeded review records.
+          </Text>
+        </StepCard>
       </Stack>
-
-      <Heading as="h2">Setup steps</Heading>
-      <Text>Run the steps in order. Each step is safe to run again: it checks what exists and only adds what is missing.</Text>
-
-      <StepCard
-        title="1. Create / verify project"
-        description='Creates the Jira project "Constellate Evaluations (Synthetic)" (needs Jira admin), or adopts an existing project with this key. Stores the key for the whole app.'
-      >
-        <Label labelFor="projectKey">Project key</Label>
-        <Textfield id="projectKey" name="projectKey" value={projectKey} onChange={(e) => setProjectKey(String(e.target.value || '').toUpperCase())} />
-        <Inline>
-          <LoadingButton appearance="primary" isLoading={busy === 'project'} isDisabled={!!busy && busy !== 'project'} onClick={() => runStep('project', 'createProject', { projectKey })}>
-            Create / verify project
-          </LoadingButton>
-        </Inline>
-        <Results lines={results.project} />
-      </StepCard>
-
-      <StepCard
-        title="2. Create workflow statuses"
-        description='Adds "Needs Clinician Review" and "Scored" to the project workflow with "any status → here" transitions. If Jira will not allow it, a manual checklist appears; the app keeps working with fallback statuses.'
-      >
-        <Inline>
-          <LoadingButton isLoading={busy === 'statuses'} isDisabled={!!busy && busy !== 'statuses'} onClick={() => runStep('statuses', 'createStatuses')}>
-            Create workflow statuses
-          </LoadingButton>
-        </Inline>
-        <Results lines={results.statuses} />
-        <Checklist title="Manual checklist: workflow statuses" items={s?.statuses?.checklist} />
-      </StepCard>
-
-      <StepCard
-        title="3. Create referral intake (JSM) — optional"
-        description='Best effort: creates the service space "Constellate Referrals" and the request type "Evaluation referral". Not needed for the demo path.'
-      >
-        <Inline>
-          <LoadingButton isLoading={busy === 'jsm'} isDisabled={!!busy && busy !== 'jsm'} onClick={() => runStep('jsm', 'createJsm')}>
-            Create referral intake (JSM)
-          </LoadingButton>
-        </Inline>
-        <Results lines={results.jsm} />
-        <Checklist title="Manual checklist: JSM referral intake" items={s?.jsm?.checklist} />
-      </StepCard>
-
-      <StepCard
-        title="4. Confluence space — optional"
-        description="Where pre-assessment briefs are published. Needs the app installed on Confluence too; otherwise briefs are posted as Jira comments."
-      >
-        <Label labelFor="spaceKey">Confluence space key</Label>
-        <Textfield id="spaceKey" name="spaceKey" value={spaceKey} onChange={(e) => setSpaceKey(String(e.target.value || ''))} />
-        <Inline>
-          <LoadingButton isLoading={busy === 'confluence'} isDisabled={!!busy && busy !== 'confluence'} onClick={() => runStep('confluence', 'setupConfluence', { spaceKey })}>
-            Save / create Confluence space
-          </LoadingButton>
-        </Inline>
-        <Results lines={results.confluence} />
-        <Checklist title="Manual checklist: Confluence" items={s?.confluence?.checklist} />
-      </StepCard>
-
-      <StepCard
-        title="5. Load synthetic demo data"
-        description="Creates 8 synthetic cases (SYN-0001 … SYN-0008) at different stages: new referral, missing teacher form, two drawings ready to assign to the Constellate Scoring Agent, two drafts waiting for clinician review, and two completed reviews for the agreement dashboard."
-      >
-        <Inline space="space.100">
-          <LoadingButton appearance="primary" isLoading={busy === 'seed'} isDisabled={!!busy && busy !== 'seed'} onClick={loadDemoData}>
-            Load synthetic demo data
-          </LoadingButton>
-          <LoadingButton appearance="danger" isLoading={busy === 'remove'} isDisabled={!!busy && busy !== 'remove'} onClick={removeDemoData}>
-            Remove demo data
-          </LoadingButton>
-        </Inline>
-        {busy === 'seed' && progress !== null && <ProgressBar value={progress} ariaLabel="Loading synthetic demo data" />}
-        <Results lines={results.seed} />
-        <Results lines={results.remove} />
-        {caseRows.length > 0 && (
-          <DynamicTable
-            caption="Synthetic cases"
-            head={{
-              cells: [
-                { key: 'ref', content: 'Ref' },
-                { key: 'stage', content: 'Stage' },
-                { key: 'case', content: 'Case' },
-                { key: 'score', content: 'Scoring item' },
-                { key: 'state', content: 'State' },
-              ],
-            }}
-            rows={caseRows}
-          />
-        )}
-        <Text>
-          "Remove demo data" deletes only work items labelled synthetic in the configured project, plus the seeded review records.
-        </Text>
-      </StepCard>
-    </Stack>
+    </Box>
   );
 };
 

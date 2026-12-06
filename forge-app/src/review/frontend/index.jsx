@@ -2,6 +2,7 @@
 // The clinician accepts, adjusts or rejects each element of the agent's draft score.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import ForgeReconciler, {
+  Badge,
   Box,
   Button,
   ButtonGroup,
@@ -19,6 +20,7 @@ import ForgeReconciler, {
   ModalHeader,
   ModalTitle,
   ModalTransition,
+  ProgressBar,
   SectionMessage,
   Select,
   Spinner,
@@ -33,19 +35,44 @@ import ForgeReconciler, {
 import { invoke } from '@forge/bridge';
 import { MAX_TOTAL, SCORE_VALUES } from '../../shared/constants.js';
 import { LOW_CONFIDENCE, formatScore } from '../logic.js';
+import { CHECK_FIRST, selectCheckFirst } from '../metrics.js';
 
-// ---------- styles ----------
+// ---------- styles (design tokens only; see docs/review-ui.md "Visual design") ----------
+const cardStyle = xcss({
+  backgroundColor: 'elevation.surface.raised',
+  borderColor: 'color.border',
+  borderStyle: 'solid',
+  borderWidth: 'border.width',
+  borderRadius: 'radius.large',
+  boxShadow: 'elevation.shadow.raised',
+  padding: 'space.300',
+});
 const tileStyle = xcss({
   backgroundColor: 'elevation.surface.sunken',
-  borderRadius: 'border.radius',
-  padding: 'space.150',
-  minWidth: '120px',
+  borderRadius: 'radius.medium',
+  padding: 'space.200',
+  minWidth: '150px',
+  flexGrow: '1',
+});
+const checkFirstStyle = xcss({
+  backgroundColor: 'color.background.accent.yellow.subtlest',
+  borderColor: 'color.border.accent.yellow',
+  borderStyle: 'solid',
+  borderWidth: 'border.width',
+  borderRadius: 'radius.large',
+  padding: 'space.250',
+});
+const checkFirstRowStyle = xcss({
+  backgroundColor: 'elevation.surface',
+  borderRadius: 'radius.medium',
+  paddingBlock: 'space.100',
+  paddingInline: 'space.150',
 });
 const imageFrameStyle = xcss({
   borderColor: 'color.border',
   borderStyle: 'solid',
   borderWidth: 'border.width',
-  borderRadius: 'border.radius',
+  borderRadius: 'radius.medium',
   padding: 'space.100',
   backgroundColor: 'elevation.surface',
 });
@@ -82,8 +109,8 @@ const StatusLozenge = ({ status }) =>
 const ScoreTile = ({ label, value, hint }) => (
   <Box xcss={tileStyle}>
     <Stack space="space.050">
-      <Text size="small" color="color.text.subtlest">{label}</Text>
-      <Heading size="medium" as="span">{value}</Heading>
+      <Text size="small" weight="medium" color="color.text.subtlest">{label}</Text>
+      <Heading size="large" as="span">{value}</Heading>
       {hint ? <Text size="small" color="color.text.subtle">{hint}</Text> : null}
     </Stack>
   </Box>
@@ -93,6 +120,78 @@ const ConfidenceLozenge = ({ value }) => {
   if (typeof value !== 'number') return <Text color="color.text.subtlest">—</Text>;
   if (value < LOW_CONFIDENCE) return <Lozenge appearance="moved">{`${pct(value)} · low`}</Lozenge>;
   return <Lozenge appearance={value >= 0.8 ? 'success' : 'default'}>{pct(value)}</Lozenge>;
+};
+
+const Card = ({ children }) => <Box xcss={cardStyle}>{children}</Box>;
+
+const CardTitle = ({ title, description, after }) => (
+  <Inline spread="space-between" alignBlock="center" shouldWrap>
+    <Stack space="space.050">
+      <Heading size="small" as="h3">{title}</Heading>
+      {description ? <Text size="small" color="color.text.subtle">{description}</Text> : null}
+    </Stack>
+    {after || null}
+  </Inline>
+);
+
+/** Overall agent confidence as a labelled bar. */
+const ConfidenceMeter = ({ value }) => {
+  if (typeof value !== 'number') return null;
+  return (
+    <Box xcss={tileStyle}>
+      <Stack space="space.100">
+        <Text size="small" weight="medium" color="color.text.subtlest">Overall agent confidence</Text>
+        <Inline space="space.100" alignBlock="center">
+          <Heading size="large" as="span">{pct(value)}</Heading>
+          {value < CHECK_FIRST.lowConfidence ? <Lozenge appearance="moved">low</Lozenge> : null}
+        </Inline>
+        <ProgressBar
+          value={Math.max(0, Math.min(1, value))}
+          appearance={value >= 0.8 ? 'success' : 'default'}
+          ariaLabel={`Overall agent confidence ${pct(value)}`}
+        />
+      </Stack>
+    </Box>
+  );
+};
+
+/** "Check these first": where clinicians usually adjust the agent, plus low-confidence elements. Guidance only. */
+const CheckFirst = ({ items, history }) => {
+  const historyNote =
+    history?.status === 'ok'
+      ? `Based on ${history.data.reviews} past clinician review${history.data.reviews === 1 ? '' : 's'} of other work items (synthetic data); an element's history counts once it has ${CHECK_FIRST.minReviews} or more reviews.`
+      : history?.status === 'loading'
+        ? 'Loading review history…'
+        : 'Review history is unavailable right now, so only low agent confidence is shown.';
+  return (
+    <Box xcss={checkFirstStyle}>
+      <Stack space="space.150">
+        <Inline space="space.100" alignBlock="center" shouldWrap>
+          <Heading size="small" as="h3">Check these first</Heading>
+          <Badge appearance={items.length ? 'warning' : 'neutral'} max={false}>{items.length}</Badge>
+          <Text size="small" color="color.text.subtle">Where your clinicians usually adjust the agent</Text>
+        </Inline>
+        {items.length ? (
+          <Stack space="space.075">
+            {items.map((it) => (
+              <Box key={it.element_id} xcss={checkFirstRowStyle}>
+                <Inline space="space.150" alignBlock="center" shouldWrap>
+                  <Lozenge appearance="moved">{it.element_id}</Lozenge>
+                  <Text weight="medium">{it.name}</Text>
+                  <Text size="small" color="color.text.subtle">{it.reasons.map((r) => r.text).join(' · ')}</Text>
+                </Inline>
+              </Box>
+            ))}
+          </Stack>
+        ) : (
+          <Text size="small">
+            Nothing stands out: past reviews rarely changed these elements and the agent is confident on all of them.
+          </Text>
+        )}
+        <Text size="small" color="color.text.subtlest">{`Guidance only; it does not change any score or what is saved. ${historyNote}`}</Text>
+      </Stack>
+    </Box>
+  );
 };
 
 const DraftBanner = () => (
@@ -177,9 +276,15 @@ function liveTotals(elements, decisions) {
   return { total, decided };
 }
 
-const ReviewForm = ({ state, onSaved, prefill, onCancelRevise }) => {
+const ReviewForm = ({ state, onSaved, prefill, onCancelRevise, history }) => {
   const { draft, issue } = state;
   const elements = draft.score.per_element;
+  // Guidance only: never feeds into decisions, defaults or the save payload.
+  const checkFirst = useMemo(
+    () => selectCheckFirst(elements, history?.status === 'ok' ? history.data : null),
+    [elements, history],
+  );
+  const checkFirstIds = useMemo(() => new Set(checkFirst.map((c) => c.element_id)), [checkFirst]);
   const [decisions, setDecisions] = useState(() => initialDecisions(prefill));
   const [saving, setSaving] = useState(null); // 'save' | 'reject'
   const [error, setError] = useState(null);
@@ -262,7 +367,10 @@ const ReviewForm = ({ state, onSaved, prefill, onCancelRevise }) => {
           content: (
             <Stack space="space.025">
               <Text weight="medium">{e.name}</Text>
-              <Text size="small" color="color.text.subtlest">{e.element_id}</Text>
+              <Inline space="space.075" alignBlock="center">
+                <Text size="small" color="color.text.subtlest">{e.element_id}</Text>
+                {checkFirstIds.has(e.element_id) ? <Lozenge appearance="moved">Check first</Lozenge> : null}
+              </Inline>
             </Stack>
           ),
         },
@@ -327,34 +435,55 @@ const ReviewForm = ({ state, onSaved, prefill, onCancelRevise }) => {
 
   return (
     <Stack space="space.300">
-      <Inline space="space.150" shouldWrap>
-        <ScoreTile label="Agent draft total" value={`${formatScore(draft.score.total_score)} / ${MAX_TOTAL}`} hint={typeof draft.score.overall_confidence === 'number' ? `Overall confidence ${pct(draft.score.overall_confidence)}` : null} />
-        <ScoreTile
-          label="Your total (live)"
-          value={decided ? `${formatScore(clinicianTotal)} / ${MAX_TOTAL}` : '—'}
-          hint={`${decided} of ${elements.length} elements decided`}
-        />
-      </Inline>
+      <Card>
+        <Stack space="space.200">
+          <CardTitle
+            title="Draft summary"
+            description="The agent's proposal next to your running total. Nothing is recorded until you save."
+          />
+          <Inline space="space.150" shouldWrap>
+            <ScoreTile label="Agent draft total" value={`${formatScore(draft.score.total_score)} / ${MAX_TOTAL}`} hint={typeof draft.score.overall_confidence === 'number' ? `Overall confidence ${pct(draft.score.overall_confidence)}` : null} />
+            <ScoreTile
+              label="Your total (live)"
+              value={decided ? `${formatScore(clinicianTotal)} / ${MAX_TOTAL}` : '—'}
+              hint={`${decided} of ${elements.length} elements decided`}
+            />
+            <ConfidenceMeter value={draft.score.overall_confidence} />
+          </Inline>
+          <ProgressBar
+            value={elements.length ? decided / elements.length : 0}
+            appearance={allDecided ? 'success' : 'default'}
+            ariaLabel={`${decided} of ${elements.length} elements decided`}
+          />
+        </Stack>
+      </Card>
+
+      <CheckFirst items={checkFirst} history={history} />
 
       <AnnotatedImage image={state.annotatedImage} />
       <FlagList flags={draft.score.flags} />
 
-      <Stack space="space.100">
-        <Inline spread="space-between" alignBlock="center" shouldWrap>
-          <Heading size="xsmall" as="h3">Per-element review</Heading>
-          <Button appearance="subtle" iconBefore="check" isDisabled={allDecided} onClick={acceptRemaining}>
-            Accept all remaining
-          </Button>
-        </Inline>
-        {lowCount ? (
-          <SectionMessage appearance="warning">
-            <Text>
-              {`${lowCount} element${lowCount === 1 ? '' : 's'} scored with low confidence (below ${pct(LOW_CONFIDENCE)}). Highlighted rows deserve a closer look.`}
-            </Text>
-          </SectionMessage>
-        ) : null}
-        <DynamicTable head={head} rows={rows} rowsPerPage={elements.length} label="Per-element draft scores" />
-      </Stack>
+      <Card>
+        <Stack space="space.150">
+          <CardTitle
+            title="Per-element review"
+            description={`Accept, adjust or reject each of the ${elements.length} rubric elements.`}
+            after={
+              <Button appearance="subtle" iconBefore="check" isDisabled={allDecided} onClick={acceptRemaining}>
+                Accept all remaining
+              </Button>
+            }
+          />
+          {lowCount ? (
+            <SectionMessage appearance="warning">
+              <Text>
+                {`${lowCount} element${lowCount === 1 ? '' : 's'} scored with low confidence (below ${pct(LOW_CONFIDENCE)}). Highlighted rows deserve a closer look.`}
+              </Text>
+            </SectionMessage>
+          ) : null}
+          <DynamicTable head={head} rows={rows} rowsPerPage={elements.length} label="Per-element draft scores" />
+        </Stack>
+      </Card>
 
       {error ? (
         <SectionMessage appearance="error" title="Review not saved">
@@ -445,44 +574,58 @@ const ReviewSummary = ({ state, onRevise }) => {
         </Stack>
       </SectionMessage>
 
-      <Inline space="space.150" shouldWrap>
-        <ScoreTile label="Agent draft total" value={`${formatScore(r.agentTotal)} / ${MAX_TOTAL}`} />
-        <ScoreTile label="Final total" value={rejected ? '—' : `${formatScore(r.finalTotal)} / ${MAX_TOTAL}`} hint={rejected ? 'Scored manually' : null} />
-        <ScoreTile label="Agreement" value={rejected ? '—' : `${unchanged} / ${r.elements.length}`} hint={rejected ? null : 'elements accepted unchanged'} />
-        <Box xcss={tileStyle}>
-          <Stack space="space.050">
-            <Text size="small" color="color.text.subtlest">Decision</Text>
-            <Lozenge appearance={d.appearance} isBold>{d.text}</Lozenge>
-          </Stack>
-        </Box>
-      </Inline>
+      <Card>
+        <Stack space="space.200">
+          <CardTitle title="Review summary" description="What the clinician recorded against the agent draft." />
+          <Inline space="space.150" shouldWrap>
+            <ScoreTile label="Agent draft total" value={`${formatScore(r.agentTotal)} / ${MAX_TOTAL}`} />
+            <ScoreTile label="Final total" value={rejected ? '—' : `${formatScore(r.finalTotal)} / ${MAX_TOTAL}`} hint={rejected ? 'Scored manually' : null} />
+            <ScoreTile label="Agreement" value={rejected ? '—' : `${unchanged} / ${r.elements.length}`} hint={rejected ? null : 'elements accepted unchanged'} />
+            <Box xcss={tileStyle}>
+              <Stack space="space.050">
+                <Text size="small" weight="medium" color="color.text.subtlest">Decision</Text>
+                <Lozenge appearance={d.appearance} isBold>{d.text}</Lozenge>
+              </Stack>
+            </Box>
+          </Inline>
+          {!rejected && r.elements.length ? (
+            <ProgressBar
+              value={unchanged / r.elements.length}
+              appearance="success"
+              ariaLabel={`${unchanged} of ${r.elements.length} elements accepted unchanged`}
+            />
+          ) : null}
+        </Stack>
+      </Card>
 
       {!rejected && changed.length ? (
-        <Stack space="space.100">
-          <Heading size="xsmall" as="h3">Changes from the agent draft</Heading>
-          <DynamicTable
-            head={{
-              cells: [
-                { key: 'element', content: 'Element' },
-                { key: 'action', content: 'Action' },
-                { key: 'agent', content: 'Agent' },
-                { key: 'final', content: 'Final' },
-                { key: 'comment', content: 'Reason' },
-              ],
-            }}
-            rows={changed.map((e) => ({
-              key: e.element_id,
-              cells: [
-                { key: 'element', content: `${e.element_id} ${e.name}` },
-                { key: 'action', content: <Lozenge appearance={e.action === 'reject' ? 'removed' : 'inprogress'}>{ACTION_LABEL[e.action]}</Lozenge> },
-                { key: 'agent', content: formatScore(e.agent_score) },
-                { key: 'final', content: <Text weight="semibold">{formatScore(e.final_score)}</Text> },
-                { key: 'comment', content: e.comment || '—' },
-              ],
-            }))}
-            label="Elements changed by the clinician"
-          />
-        </Stack>
+        <Card>
+          <Stack space="space.150">
+            <CardTitle title="Changes from the agent draft" description="Elements where the clinician's final score differs from the agent's." />
+            <DynamicTable
+              head={{
+                cells: [
+                  { key: 'element', content: 'Element' },
+                  { key: 'action', content: 'Action' },
+                  { key: 'agent', content: 'Agent' },
+                  { key: 'final', content: 'Final' },
+                  { key: 'comment', content: 'Reason' },
+                ],
+              }}
+              rows={changed.map((e) => ({
+                key: e.element_id,
+                cells: [
+                  { key: 'element', content: `${e.element_id} ${e.name}` },
+                  { key: 'action', content: <Lozenge appearance={e.action === 'reject' ? 'removed' : 'inprogress'}>{ACTION_LABEL[e.action]}</Lozenge> },
+                  { key: 'agent', content: formatScore(e.agent_score) },
+                  { key: 'final', content: <Text weight="semibold">{formatScore(e.final_score)}</Text> },
+                  { key: 'comment', content: e.comment || '—' },
+                ],
+              }))}
+              label="Elements changed by the clinician"
+            />
+          </Stack>
+        </Card>
       ) : null}
 
       <AnnotatedImage image={state.annotatedImage} />
@@ -515,6 +658,7 @@ const App = () => {
   const [loadError, setLoadError] = useState(null);
   const [revising, setRevising] = useState(false);
   const [flash, setFlash] = useState(null);
+  const [history, setHistory] = useState({ status: 'idle' });
 
   const load = useCallback(async () => {
     if (!issueKey) return;
@@ -531,6 +675,25 @@ const App = () => {
   useEffect(() => {
     load();
   }, [load]);
+
+  // "Check these first" history is loaded separately so the panel never waits on it; any failure
+  // degrades to low-confidence guidance only.
+  const wantsHistory = !!(state?.isScoreItem && state?.draft);
+  useEffect(() => {
+    if (!issueKey || !wantsHistory) return undefined;
+    let cancelled = false;
+    setHistory({ status: 'loading' });
+    invoke('getElementHistory', { issueKey })
+      .then((res) => {
+        if (!cancelled) setHistory(res?.ok && res.history ? { status: 'ok', data: res.history } : { status: 'unavailable' });
+      })
+      .catch(() => {
+        if (!cancelled) setHistory({ status: 'unavailable' });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [issueKey, wantsHistory]);
 
   const onSaved = (res) => {
     const t = res.transition;
@@ -633,6 +796,7 @@ const App = () => {
             prefill={revising && reviewMatchesDraft ? review : null}
             onSaved={onSaved}
             onCancelRevise={revising ? () => setRevising(false) : null}
+            history={history}
           />
         </Stack>
       )}

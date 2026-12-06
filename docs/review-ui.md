@@ -10,7 +10,7 @@ Forge UI Kit (`render: native`). Built against `docs/contracts.md` §4, §5 and 
 | Pure logic: validation, record building, comment ADF | `forge-app/src/review/logic.js` |
 | Pure dashboard aggregation and formatters | `forge-app/src/review/metrics.js` |
 | Manifest part | `forge-app/manifest-parts/review.yml` |
-| Tests | `forge-app/test/review-metrics.test.js`. Run `node --test 'forge-app/test/**/*.test.js'`. On Node 24, `node --test <dir>/` treats the directory as a file. |
+| Tests | `forge-app/test/review-metrics.test.js`, `forge-app/test/review-history.test.js` ("Check these first" logic and the `getElementHistory` permission model, via module mocks). Run `cd forge-app && npm test`. On Node 24, `node --test <dir>/` treats the directory as a file. |
 
 ## Resolver API (`invoke` keys)
 
@@ -18,6 +18,7 @@ Forge UI Kit (`render: native`). Built against `docs/contracts.md` §4, §5 and 
 |---|---|---|
 | `getReviewState` | `{issueKey}` | `{ok, issue:{id,key,summary,status:{name,category},caseKey}, currentUser, isScoreItem, draft, annotatedImage:{status, dataUri?, attachmentId, filename, href}, existingReview}` |
 | `saveReview` | `{issueKey, runId, decision:'rejected'\|'reviewed', comment?, elements:[{element_id, action, final_score, comment}]}` | `{ok, record, summary, transition:{attempted, ok, status, available, actor, error}, commentPosted}` |
+| `getElementHistory` | `{issueKey}` | `{ok, generatedAt, thresholds:{minReviews:3, minChangedRate:0.25, lowConfidence:0.7}, history:{reviews, elements:{[element_id]:{element_id, name, reviewed, adjusted, rejected, changed, changedRate}}}}`. History over every stored review record except this work item's own (see contracts §5). |
 | `getDashboard` (only on `dashboard-resolver`) | `{includeSeed}` (default `true`) | `{ok, generatedAt, metrics}`. The shape of `metrics` is documented in `metrics.js`. |
 
 Errors come back as `{ok:false, error:{code, message, details?}}`, so the UI can always show a message. The resolver does not throw to the bridge.
@@ -28,6 +29,7 @@ Errors come back as `{ok:false, error:{code, message, details?}}`, so the UI can
 - **Reads** use `asApp`: the issue, the `constellate.draftScore` property and the attachment download.
 - **Clinician actions** use `asUser`: the transition to `Scored` (via the shared `transitionToFirst` with `STATUS.scored`) and the summary comment.
   - There is no fallback to `asApp`: a permission denial (401/403, or no transition available to this user) is returned to the panel as `transition.error` / `transition.available` and shown to the clinician. The review record itself is still saved.
+- **Review history (`getElementHistory`).** Same signed issue key (`NO_ISSUE` / `ISSUE_MISMATCH`) and a signed-in user (`NO_USER`). The work item is read **as the user** (`GET /rest/api/3/issue/{key}?fields=labels`); a 401/403 returns `FORBIDDEN` with no `asApp` fallback, so only people who can see the work item get the history. The aggregate comes from app storage (KVS `review:*`), the same records the dashboard reads; no new keys.
 - **Stale drafts.** `saveReview` refuses with `STALE_DRAFT` when the panel's `runId` no longer matches the stored draft, because the agent re-ran while the clinician was reviewing.
 
 ### Validation (`logic.js`)
@@ -67,13 +69,16 @@ Errors come back as `{ok:false, error:{code, message, details?}}`, so the UI can
 ### Review form layout (top to bottom)
 1. **Header.** A bold `Synthetic` lozenge, the status lozenge (colour from the status category), a `Synthetic seed` lozenge for seeded drafts, and "Drafted {time} · rubric ccf-1.0".
 2. **Banner.** A `SectionMessage` titled "Draft score for clinician review — you make the final decision".
-3. **Score tiles.**
+3. **Draft summary card.**
    - Agent draft total, with overall confidence.
    - **Your total (live)**, with "n of 18 elements decided". It updates on every click.
-4. **Annotated drawing.** The image sits in a bordered frame, with a caption telling the clinician to compare it against the original attachment.
-5. **Flags from the agent.** Each flag has a lozenge and a message.
-6. **Per-element review.** A `DynamicTable` with 18 rows and these columns:
-   - Element (name + id)
+   - Overall agent confidence as a number and a `ProgressBar` (a `low` lozenge below 70%).
+   - A `ProgressBar` of elements decided (turns `success` when all are decided).
+4. **Check these first** ("Where your clinicians usually adjust the agent"). A highlighted box with a `Badge` count and one row per flagged element: id lozenge, name, and the reasons, e.g. "Clinicians adjusted this in 2 of 5 past reviews" (or "adjusted or rejected" when rejections occurred) and/or "Low agent confidence (61%)". Flagging rule: history `reviewed ≥ 3` and adjust/reject share `≥ 25%`, or agent confidence `< 0.7`; sorted by number of reasons, then highest share, then lowest confidence. History is loaded with a separate `getElementHistory` call after the panel renders; while it loads, or if it fails (permission, network), the box shows only confidence reasons and says history is unavailable. The flagged rows also get a `Check first` lozenge in the table. **Guidance only:** it never changes decisions, defaults, `Accept all remaining`, or the save payload.
+5. **Annotated drawing.** The image sits in a bordered frame, with a caption telling the clinician to compare it against the original attachment.
+6. **Flags from the agent.** Each flag has a lozenge and a message.
+7. **Per-element review** (in a card). A `DynamicTable` with 18 rows and these columns:
+   - Element (name + id, plus a `Check first` lozenge on flagged rows)
    - Agent (score / 2)
    - Confidence: a lozenge that is green when ≥ 80%, neutral at 60–80%, and amber "52% · low" when < 60%
    - Agent note
@@ -81,7 +86,7 @@ Errors come back as `{ok:false, error:{code, message, details?}}`, so the UI can
    - Final score: the agent score for Accept. For Adjust or Reject it shows a compact `Select` (0–2 with rubric meaning; marked invalid until chosen, and required for Reject) plus an optional reason `Textfield`.
 
    Undecided rows with low confidence use `isHighlighted`, and a warning message above the table counts them. **Accept all remaining** accepts only the undecided rows; elements already decided are never overwritten.
-7. **Footer.**
+8. **Footer.**
    - Helper text: how many elements are left, or which scores are missing.
    - **Reject draft**: opens a confirmation `Modal` with an optional reason; the status is not changed.
    - **Save review**: a primary `LoadingButton`, disabled until every element is decided.
@@ -89,16 +94,21 @@ Errors come back as `{ok:false, error:{code, message, details?}}`, so the UI can
 ## Dashboard
 - **Header.** "Scoring agreement" with a `Synthetic data` lozenge, and a one-line explanation that ends "The clinician's decision is always final."
 - **Toggle.** "Include synthetic seed records" is on by default, so the judges' seeded data is visible. When it is off, the page shows how many records are hidden. There is also a Refresh button and an "Updated …" timestamp.
-- **KPI tiles:**
+- **Hero.** The header, toggle and refresh sit in a sunken, rounded hero box; the title is `xxlarge`.
+- **KPI tiles** (raised cards). Primary row:
+  - Elements accepted unchanged (with a `ProgressBar`)
   - Items scored (agent runs · synthetic seed)
-  - Elements accepted unchanged
   - Mean |adjustment|
   - Final − agent total (signed mean)
-  - Assignment → approval (average turnaround)
-  - Draft rejection rate
-- **Agreement by rubric element.** A `BarChart` of % accepted unchanged for E01–E18.
-- **Hardest elements.** A table of the top 5 by lowest % unchanged, with ties broken by higher mean |adj|.
-- **Recent reviews.** A table of the latest 20 reviews, 10 per page:
+  - Secondary row (smaller tiles): Assignment → approval (average turnaround), Draft rejection rate
+- **Tabs** (`Tabs id="agreement-tabs"`): Overview · By element · Recent reviews.
+- **Overview tab.**
+  - **Clinician decisions.** A `DonutChart` of accepted unchanged / adjusted / draft rejected (`metrics.decisionCounts`; zero slices are dropped).
+  - **Elements clinicians adjust most.** A `HorizontalBarChart` of the top 10 elements by share of reviews where the clinician adjusted or rejected the element (`metrics.adjustedMost`), with a `Badge` and lozenges for the elements that meet the panel's "Check these first" history threshold (`checkFirst`).
+- **By element tab.**
+  - **Agreement by rubric element.** A `BarChart` of % accepted unchanged for E01–E18.
+  - **Hardest elements.** A table of the top 5 by lowest % unchanged, with ties broken by higher mean |adj|.
+- **Recent reviews tab.** A table of the latest 20 reviews, 10 per page:
   - issue link (`/browse/KEY`)
   - time
   - decision lozenge
@@ -114,7 +124,7 @@ Errors come back as `{ok:false, error:{code, message, details?}}`, so the UI can
 
 ## Design decisions
 - **Clinical, quiet palette.**
-  - Lozenges are the only colour: green for agreement, blue for in progress or adjusted, red for rejected, and purple (`discovery`) for anything synthetic.
+  - Lozenges carry the status colour: green for agreement, blue for in progress or adjusted, red for rejected, amber for "check first" / low confidence, and purple (`discovery`) for anything synthetic. Beyond lozenges, colour appears only in charts, progress bars and the subtle yellow "Check these first" box.
   - The "Reject draft" button uses the default appearance, so the only strong action on the page is "Save review".
 - **The clinician has the final say.**
   - Nothing is pre-accepted.
@@ -122,6 +132,11 @@ Errors come back as `{ok:false, error:{code, message, details?}}`, so the UI can
   - The banner, the comment and the dashboard copy all state that the clinician decides.
 - **Wording.** The UI always says "draft score for clinician review". It never uses the d-word that the build rules ban; the test greps the ADF for it.
 - **Synthetic labelling** appears in the panel header, the banner, the comment panel and the dashboard header, plus per-record `Synthetic seed` badges.
+
+## Visual design
+- UI Kit has no CSS, so the polish comes from `Box` + `xcss` with design tokens only: raised cards (`elevation.surface.raised`, `color.border`, `radius.large`, `elevation.shadow.raised`, `space.300` padding), sunken stat tiles (`elevation.surface.sunken`, `radius.medium`), a sunken hero header on the dashboard and setup page, and a yellow accent box for "Check these first" (`color.background.accent.yellow.subtlest`, `color.border.accent.yellow`).
+- **Radius tokens.** The installed `@atlaskit/forge-react-types` only accepts `radius.*` tokens for `borderRadius` (`radius.xsmall` … `radius.full`); the old `border.radius` token used before this redesign is not in its token map. The xcss docs example uses `radius.small`.
+- Every page keeps a visible `Synthetic` lozenge; the setup page adds a required-steps `ProgressBar` (project, statuses, demo data) and a state lozenge on each step card.
 
 ## UI Kit findings
 - **`Image`.**
@@ -147,4 +162,5 @@ Errors come back as `{ok:false, error:{code, message, details?}}`, so the UI can
   - `User`: `accountId`.
   - `Text`: `size`, `weight`, `color`.
   - `Heading`: `size`, `as`.
+  - Added in the redesign (checked against the d.ts and the component docs): `ProgressBar` (`value` 0–1, `appearance` default|success|inverse, `ariaLabel`); `Badge` (`appearance`, `max`; numbers only); `Tabs` (`id`, required) / `TabList` / `Tab` (string child) / `TabPanel`; `DonutChart` (`data`, `colorAccessor`, `labelAccessor`, `valueAccessor`, `height`, `hideMenu`, `showBorder`); `HorizontalBarChart` (`data`, `xAccessor` = category, `yAccessor` = value, `height`, `title`, `hideMenu`, `showBorder`); `BarChart` `showBorder`; `Inline`/`Stack` `spread`, `shouldWrap`, `alignBlock`.
 - `forge lint` (CLI 16.0.0) passed with the part merged in. Its only notice was the expected major-version approval for the scope change.

@@ -262,6 +262,14 @@ After saving, the item transitions to `Scored` unless the decision is `rejected`
 - the hardest elements: lowest % accepted unchanged
 - the draft-rejection rate
 - seeded records (`source:"seed"`) are badged **"Synthetic seed"**, and a toggle excludes them
+- decision counts (`decisionCounts`: accepted unchanged / with adjustments / rejected) and the elements clinicians adjust most (`adjustedMost`: highest share of `adjust` + `reject` first)
+
+### Per-element history and "Check these first" (computed from the same records; **no new storage keys**)
+Computed by `computeElementHistory` / `selectCheckFirst` in `forge-app/src/review/metrics.js` and served to the issue panel by `getElementHistory` (§7).
+- History covers every valid record **except the current work item's own** (matched by `issueId` or `issueKey`), seed records included; rejected drafts are excluded, as for the other element-level stats.
+- Shape: `{reviews, elements: {E01: {element_id, name, reviewed, adjusted, rejected, changed, changedRate}}}`, where `changed = adjusted + rejected` and `changedRate = changed / reviewed`.
+- An element is flagged **Check first** when `reviewed ≥ 3 && changedRate ≥ 0.25`, **or** the agent's confidence is `< 0.7` (`CHECK_FIRST`). With no history, or `reviewed < 3`, only the confidence reason applies.
+- Guidance only: it never changes scores, defaults or what `saveReview` stores.
 
 ---
 
@@ -288,7 +296,7 @@ Never write "diagnosis" or "diagnose".
 | Workstream | Modules |
 |---|---|
 | B (agent) | `rovo:agentConnector` `constellate-scoring-agent`; `endpoint` `a2a-json-rpc`, `score-action-endpoint`; `action` `score-work-item`; `remotes` `constellate-remote` |
-| C (review) | `jira:issuePanel` `constellate-review-panel` (title "Constellate Review"); `jira:globalPage` `constellate-dashboard` (title "Constellate — Scoring Agreement"); functions `review-resolver` (panel: `getReviewState`, `saveReview`; uses only `context.extension.issue.key`; writes run as the user with no app fallback) and `dashboard-resolver` (dashboard: `getDashboard` only) |
+| C (review) | `jira:issuePanel` `constellate-review-panel` (title "Constellate Review"); `jira:globalPage` `constellate-dashboard` (title "Constellate — Scoring Agreement"); functions `review-resolver` (panel: `getReviewState`, `saveReview`, `getElementHistory`; uses only `context.extension.issue.key`; writes, and the `getElementHistory` issue read, run as the user with no app fallback) and `dashboard-resolver` (dashboard: `getDashboard` only) |
 | D (intake) | `trigger` `referral-created-trigger` (avi:jira:created:issue); function `referral-handler`; `rovo:agent` `intake-coordinator` (name "Intake Coordinator"); `action`s `check-case-completeness`, `flag-informant-conflicts`, `draft-teacher-reminder`, `summarize-case-status`, `generate-preassessment-brief`, `list-cases` (function `intake-list-cases`); case actions accept a child ref (`SYN-0002`) or a Jira key as `caseKey`; `rovo:skill` `constellate-case-intake` (Preview); `graph:connector` (optional) |
 | E (setup/seed) | `jira:adminPage` `constellate-setup` (title "Constellate Setup", `useAsConfig: true`?) or a `jira:globalPage` subpage; function `setup-resolver` |
 
