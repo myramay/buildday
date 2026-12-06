@@ -51,7 +51,7 @@ We are building **Constellate's Codegeist 2026 entry**: a Forge app (in `forge-a
 
 ## Hard rules
 - **Git:**
-  - Never touch `main`. Work on `codegeist-forge` or `codegeist-forge/<workstream>` (one git worktree per subagent).
+  - Never touch `main`. Work on `codegeist-forge` or `codegeist-forge-<workstream>` (git cannot nest refs under an existing branch) (one git worktree per subagent).
   - Commit often. Never force-push.
   - Never commit secrets: `.env*`, API tokens, Forge credentials, `SCORING_SHARED_SECRET`.
 - **The `main` working tree has uncommitted user work.** Never `git add -A` or `git add .` at the repo root. Add only the paths you own.

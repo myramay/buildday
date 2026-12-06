@@ -31,6 +31,7 @@ modules:
         - draft-teacher-reminder
         - summarize-case-status
         - generate-preassessment-brief
+        - score-work-item
       skills:
         - constellate-case-intake
 

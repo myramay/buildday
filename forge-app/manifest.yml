@@ -10,34 +10,39 @@ app:
     confluence:
       required: false
   id: ari:cloud:ecosystem::app/1884e717-0ad0-4744-b067-49d3ada0f142
+environment:
+  variables:
+  - key: REMOTE_BASE_URL
+    default: https://unconfigured.invalid
 modules:
-  trigger:
-  - key: referral-created-trigger
-    function: referral-handler
-    events:
-    - avi:jira:created:issue
-    filter:
-      ignoreSelf: true
-  rovo:agent:
-  - key: intake-coordinator
-    name: Intake Coordinator
-    description: Helps clinicians and intake coordinators get a Constellate evaluation case ready (synthetic demo data). Checks completeness, flags parent/teacher rating differences, drafts reminders and builds the pre-assessment brief.
-    prompt: resource:intake-agent;prompts/intake-coordinator.txt
+  rovo:agentConnector:
+  - key: constellate-scoring-agent
+    name: Constellate Scoring Agent
+    description: 'Assign a "Score: Complex Figure" work item to get a draft score for clinician review, with per-element scores, confidence, an annotated drawing and flags. Synthetic data only.'
+    icon: resource:agent-resources;icons/constellate-scoring-agent.svg
     conversationStarters:
-    - What is still missing for this case?
-    - Summarize the status of this case
-    - Do the parent and teacher ratings disagree?
-    - Draft a reminder for the teacher form
-    - Generate the pre-assessment brief
-    actions:
-    - check-case-completeness
-    - flag-informant-conflicts
-    - draft-teacher-reminder
-    - summarize-case-status
-    - generate-preassessment-brief
-    skills:
-    - constellate-case-intake
+    - How do I get a draft score for a complex-figure drawing?
+    - Score CNST-12
+    productContexts:
+    - jira
+    protocols:
+      agent2Agent:
+        version: '1.0'
+        jsonRpcTransport:
+          endpoint: a2a-json-rpc
+          streaming: false
   action:
+  - key: score-work-item
+    name: Score work item drawing
+    endpoint: score-action-endpoint
+    actionVerb: UPDATE
+    description: Drafts a score for clinician review for the complex-figure drawing attached to a Jira work item, posts it as a comment and moves the item to Needs Clinician Review.
+    inputs:
+      issueKey:
+        title: Work item key
+        type: string
+        required: true
+        description: The key of the Jira work item that has the drawing attached, for example CNST-12.
   - key: check-case-completeness
     name: Check case completeness
     function: intake-completeness
@@ -108,6 +113,52 @@ modules:
         type: string
         required: false
         description: The Jira key of the case or one of its child items, e.g. CNST-10. Defaults to the work item the user is viewing.
+  endpoint:
+  - key: a2a-json-rpc
+    remote: constellate-remote
+    route:
+      path: /a2a/json-rpc
+    auth:
+      appSystemToken:
+        enabled: true
+      appUserToken:
+        enabled: true
+  - key: score-action-endpoint
+    remote: constellate-remote
+    route:
+      path: /forge/actions/score-work-item
+    auth:
+      appSystemToken:
+        enabled: true
+      appUserToken:
+        enabled: true
+  trigger:
+  - key: referral-created-trigger
+    function: referral-handler
+    events:
+    - avi:jira:created:issue
+    filter:
+      ignoreSelf: true
+  rovo:agent:
+  - key: intake-coordinator
+    name: Intake Coordinator
+    description: Helps clinicians and intake coordinators get a Constellate evaluation case ready (synthetic demo data). Checks completeness, flags parent/teacher rating differences, drafts reminders and builds the pre-assessment brief.
+    prompt: resource:intake-agent;prompts/intake-coordinator.txt
+    conversationStarters:
+    - What is still missing for this case?
+    - Summarize the status of this case
+    - Do the parent and teacher ratings disagree?
+    - Draft a reminder for the teacher form
+    - Generate the pre-assessment brief
+    actions:
+    - check-case-completeness
+    - flag-informant-conflicts
+    - draft-teacher-reminder
+    - summarize-case-status
+    - generate-preassessment-brief
+    - score-work-item
+    skills:
+    - constellate-case-intake
   rovo:skill:
   - key: constellate-case-intake
     source:
@@ -184,6 +235,8 @@ modules:
     title: Constellate Setup
     useAsGetStarted: true
 resources:
+- key: agent-resources
+  path: resources/agent
 - key: intake-agent
   path: resources/intake-agent
 - key: review-panel
@@ -192,11 +245,16 @@ resources:
   path: src/dashboard/frontend/index.jsx
 - key: setup-page
   path: src/setup/frontend/index.jsx
+remotes:
+- key: constellate-remote
+  baseUrl: ${REMOTE_BASE_URL}
 permissions:
   scopes:
   - delete:object:jira
   - manage:jira-configuration
   - manage:jira-project
+  - read:app-system-token
+  - read:app-user-token
   - read:jira-user
   - read:jira-work
   - read:object:jira
