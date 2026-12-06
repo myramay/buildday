@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* shadcn-style semantic tokens, Constellate palette: near-white paper, navy ink, one indigo -> teal accent. */
+:root {
+  --background: #fbfcfe;
+  --foreground: #0f1b3d;
+  --card: #ffffff;
+  --card-foreground: #0f1b3d;
+  --muted: #f1f4f9;
+  --muted-foreground: #4b5673;
+  --border: #e4e8f0;
+  --primary: #0f1b3d;
+  --primary-foreground: #ffffff;
+  --ring: #4f46e5;
+  --accent-indigo: #4f46e5;
+  --accent-teal: #0d9488;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-indigo-accent: var(--accent-indigo);
+  --color-teal-accent: var(--accent-teal);
+  --color-beam-from: var(--accent-indigo);
+  --color-beam-to: var(--accent-teal);
+
+  /* Score semantics (shared with the annotated image legend). */
+  --color-s2: #1f8a3b;
+  --color-s2-bg: #e8f5ec;
+  --color-s1: #a16d00;
+  --color-s1-bg: #fdf4dc;
+  --color-s05: #c2410c;
+  --color-s05-bg: #fdebdf;
+  --color-s0: #c62828;
+  --color-s0-bg: #fbe5e5;
+
+  /* Magic UI BorderBeam keyframe. */
+  --animate-border-beam: border-beam calc(var(--duration) * 1s) infinite linear;
+
+  @keyframes border-beam {
+    0% {
+      offset-distance: 0%;
+    }
+    100% {
+      offset-distance: 100%;
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(90deg, var(--accent-indigo), var(--accent-teal));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
