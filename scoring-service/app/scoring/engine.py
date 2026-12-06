@@ -52,16 +52,17 @@ CAN_W, CAN_H = int(1.90 * U), int(1.60 * U)
 TOL = 0.035                  # a template point is "covered" if ink lies within TOL
 SEARCH_R = 0.24              # local search radius for displaced elements
 SEARCH_STEP = 3              # canvas px
-SCALES = (0.7, 0.85, 1.0, 1.18, 1.4)
+SCALES = (0.8, 0.9, 1.0, 1.12, 1.25)
 ANCHOR_RECALL = 0.80         # exact coverage needed to anchor an element
 PRESENT_RECALL = 0.45        # best-fit coverage needed to call an element present
 TIGHT = 0.018                # tight tolerance used to judge shape fidelity at the best fit
 PRESENT_PRECISION = 0.35     # the fit must explain at least this share of the strokes it touches
-DISTORT_TIGHT = 0.70         # tight best-fit coverage below this -> shape is off
-DISTORT_PART = 0.60          # any major part covered less than this -> shape is off
+DISTORT_TIGHT = 0.90         # tight best-fit coverage below this -> shape is off
+DISTORT_INK_PREC = 0.45      # share of nearby ink lying tightly on the fitted template
+DISTORT_PART = 0.70          # any major part covered less than this -> shape is off
 DISTORT_SCALE = math.log(1.30)
-DISTORT_PRECISION = 0.55     # share of nearby ink explained by the fitted template
-MISPLACED_D = 0.075          # best-fit displacement above this -> misplaced
+DISTORT_PRECISION = 0.35     # share of nearby ink explained by the fitted template
+MISPLACED_D = 0.090          # best-fit displacement above this -> misplaced
 WORK_MAX, WORK_MIN = 1000, 600
 NBINS = 8                    # stroke-orientation bins (22.5 deg each); matching allows +/-1 bin
 
@@ -279,14 +280,21 @@ def _register(ink: np.ndarray):
     dt = cv2.distanceTransform((1 - ink).astype(np.uint8), cv2.DIST_L2, 3)
     angle = _dominant_angle(ink)
     cands = []
-    for ang in (angle,) if abs(angle) < 30 else (angle, 0.0):
+    # The strongest line direction is usually the frame (0 deg), but on some pages the diagonals
+    # (about +/-31 deg from the frame) win, so try those offsets and an unrotated guess too.
+    angles = []
+    for a in (angle, angle - 31.0, angle + 31.0, 0.0):
+        if abs(a) <= 20 and all(abs(a - b) > 3 for b in angles):
+            angles.append(a)
+    for ang in angles:
         for g in _initial_guesses(ink, ang):
             cands.append(g)
     best = None
     for g in cands:
         scale_px = math.exp((g[1] + g[2]) / 2)
         p, cost = _refine(g, dt, scale_px)
-        cost_n = cost / scale_px
+        # mild prior towards the canonical proportions when fits are otherwise close
+        cost_n = cost / scale_px + 0.012 * abs(p[1] - p[2])
         if best is None or cost_n < best[1]:
             best = (p, cost_n)
     p = best[0]
@@ -368,6 +376,7 @@ def _search(T: _Template, dts, shifts, scales, excl=None, tol_u=TOL, center_shif
     shifts = shifts + np.asarray(center_shift)
     dn = np.hypot(shifts[:, 0], shifts[:, 1]) / U
     best = None
+    rec_at_1 = None
     for s in scales:
         Q = T.center + s * (T.pts - T.center)
         P = Q[None, :, :] + shifts[:, None, :]
@@ -379,10 +388,18 @@ def _search(T: _Template, dts, shifts, scales, excl=None, tol_u=TOL, center_shif
         nv = valid.sum(1)
         rec = np.where(nv >= 0.3 * len(Q), (cov & valid).sum(1) / np.maximum(nv, 1), 0.0)
         obj = rec - 0.4 * dn - 0.25 * abs(math.log(s))
+        if s == 1.0:
+            rec_at_1 = rec
         i = int(np.argmax(obj))
         if best is None or obj[i] > best["obj"]:
             best = {"obj": float(obj[i]), "recall": float(rec[i]), "shift": shifts[i].copy(),
                     "scale": s, "cov": cov[i], "valid": valid[i]}
+    # how well the template fits at its natural size near the chosen spot
+    if rec_at_1 is not None:
+        close = np.hypot(*(shifts - best["shift"]).T) <= 0.06 * U
+        best["recall_s1"] = float(rec_at_1[close].max()) if close.any() else 0.0
+    else:
+        best["recall_s1"] = best["recall"]
     return best
 
 
@@ -415,11 +432,51 @@ def _component_precision(avail: np.ndarray, T: _Template, shift, scale) -> float
     return float((sel & (band > 0)).sum() / max(1, sel.sum()))
 
 
-def _finish(T: _Template, dts, best, avail, excl, anchored: bool) -> dict:
+def _line_mask(T: _Template, shift=(0.0, 0.0), scale=1.0) -> np.ndarray:
+    m = np.zeros((CAN_H, CAN_W), np.uint8)
+    for st in T.el.strokes:
+        P = T.center + scale * (_to_canvas(st) - T.center) + np.asarray(shift)
+        cv2.polylines(m, [np.round(P).astype(np.int32)], False, 1, 1)
+    return m
+
+
+def _ink_precision(ink: np.ndarray, T: _Template, shift, scale, d_other=None) -> float:
+    """Share of the ink near the fitted template that lies tightly on it.
+
+    The complement of coverage: stretched, rotated or over-drawn shapes leave
+    ink beside the template even when the template itself is fully covered.
+    Ink that is closer to another (anchored) element's template is ignored.
+    """
+    tol = TOL * U
+    Qf = _fit_pts(T, shift, scale)
+    m = 2 * tol
+    x0, y0 = np.floor(Qf.min(0) - m).astype(int)
+    x1, y1 = np.ceil(Qf.max(0) + m).astype(int)
+    x0, y0, x1, y1 = max(0, x0), max(0, y0), min(CAN_W, x1), min(CAN_H, y1)
+    if x1 <= x0 or y1 <= y0:
+        return 1.0
+    line = _line_mask(T, shift, scale)
+    d = cv2.distanceTransform(1 - line[y0:y1, x0:x1], cv2.DIST_L2, 3)
+    near = (ink[y0:y1, x0:x1] > 0) & (d <= m)
+    if d_other is not None:
+        near &= d < d_other[y0:y1, x0:x1]
+    if near.sum() < 10:
+        return 1.0
+    return float(np.mean(d[near] <= TIGHT * U + 1.5))
+
+
+def _finish(T: _Template, dts, best, avail, excl, anchored: bool, d_other=None, excl_w=None) -> dict:
     # tight-tolerance refinement around the best coarse fit -> shape fidelity
-    fine = _search(T, dts, _grid(0.02, 1.0) if T.el.id != "E01" else np.zeros((1, 2)),
-                   [best["scale"] * f for f in ((0.94, 1.0, 1.06) if T.el.id != "E01" else (1.0,))],
-                   excl, TIGHT, center_shift=best["shift"])
+    fine_shifts = _grid(0.02, 1.0) if T.el.id != "E01" else np.zeros((1, 2))
+    fine_scales = [best["scale"] * f for f in ((0.94, 1.0, 1.06) if T.el.id != "E01" else (1.0,))]
+    fine = None
+    if excl_w is not None:
+        # prefer ignoring everything near claimed ink; fall back if that leaves too little to judge
+        fine = _search(T, dts, fine_shifts, fine_scales, excl_w, TIGHT, center_shift=best["shift"])
+        if fine["valid"].mean() < 0.5:
+            fine = None
+    if fine is None:
+        fine = _search(T, dts, fine_shifts, fine_scales, excl, TIGHT, center_shift=best["shift"])
     part_rec = []
     for pi in T.major_parts:
         sel = (T.part_ids == pi) & fine["valid"]
@@ -427,12 +484,15 @@ def _finish(T: _Template, dts, best, avail, excl, anchored: bool) -> dict:
             part_rec.append(float(fine["cov"][sel].mean()))
     min_part = min(part_rec) if part_rec else best["recall"]
     comp = 1.0 if anchored else _component_precision(avail, T, best["shift"], best["scale"])
+    ink_prec = _ink_precision(avail, T, fine["shift"], fine["scale"], d_other)
     return {
+        "ink_prec": ink_prec,
         "recall": best["recall"],
         "tight": fine["recall"],
         "shift": best["shift"],
         "disp": float(np.hypot(*best["shift"]) / U),
         "scale": best["scale"],
+        "scale_gain": best["recall"] - best["recall_s1"],
         "min_part": min_part,
         "precision": comp,
         "anchored": anchored,
@@ -452,17 +512,24 @@ def _analyse(K: np.ndarray):
     anchored = {T.el.id for T in TEMPLATES if r0[T.el.id] >= ANCHOR_RECALL or T.el.id == "E01"}
     rm = np.zeros((CAN_H, CAN_W), np.uint8)
     excl = np.zeros((CAN_H, CAN_W), np.uint8)
+    excl_w = np.zeros((CAN_H, CAN_W), np.uint8)  # wider: where removed ink could still matter at tight tolerance
+    tight = TIGHT * U
+    dist_to = {}
     for T in TEMPLATES:
         if T.el.id in anchored:
             rm |= _band(T, tol + 6)
             excl |= _band(T, tol + 2)
+            excl_w |= _band(T, tol + 6 + tight)
+            dist_to[T.el.id] = cv2.distanceTransform(1 - _line_mask(T), cv2.DIST_L2, 3)
 
     results = {}
     near = _grid(0.04)
     for T in TEMPLATES:
         if T.el.id in anchored:
             best = _search(T, dts_all, np.zeros((1, 2)) if T.el.id == "E01" else near, (1.0,))
-            results[T.el.id] = _finish(T, dts_all, best, K, None, True)
+            others = [d for aid, d in dist_to.items() if aid != T.el.id]
+            d_other = np.minimum.reduce(others) if others else None
+            results[T.el.id] = _finish(T, dts_all, best, K, None, True, d_other)
 
     # Greedy assignment of the remaining elements: the element that best explains
     # some unclaimed ink takes it; then the others are searched again without it.
@@ -482,11 +549,12 @@ def _analyse(K: np.ndarray):
             break
         T = max(cands, key=lambda t: cache[t.el.id][0]["obj"])
         b, _ = cache.pop(T.el.id)
-        results[T.el.id] = _finish(T, dts, b, avail, excl, False)
+        results[T.el.id] = _finish(T, dts, b, avail, excl, False, excl_w=excl_w)
         pending.remove(T)
         claim = _band(T, tol + 6, b["shift"], b["scale"])
         rm |= claim
         excl |= _band(T, tol + 2, b["shift"], b["scale"])
+        excl_w |= _band(T, tol + 6 + tight, b["shift"], b["scale"])
         # invalidate cached fits that used the ink just claimed
         for other in list(cache):
             ob, _ = cache[other]
@@ -502,7 +570,7 @@ def _analyse(K: np.ndarray):
             b, comp = cache.get(T.el.id) or (None, None)
             if b is None:
                 b = _search(T, dts, far, SCALES, excl)
-            r = _finish(T, dts, b, avail, excl, False)
+            r = _finish(T, dts, b, avail, excl, False, excl_w=excl_w)
             r["present_override"] = False
             results[T.el.id] = r
     for eid, r in results.items():
@@ -523,8 +591,9 @@ def _decide(r: dict) -> dict:
     checks = [
         (r["tight"] - DISTORT_TIGHT) / 0.10,
         (r["min_part"] - DISTORT_PART) / 0.12,
-        (DISTORT_SCALE - abs(math.log(r["scale"]))) / 0.12,
+        max((DISTORT_SCALE - abs(math.log(r["scale"]))) / 0.12, (0.12 - r.get("scale_gain", 1.0)) / 0.08),
         (r["precision"] - DISTORT_PRECISION) / 0.12,
+        (r["ink_prec"] - DISTORT_INK_PREC) / 0.10,
     ]
     distorted = min(checks) < 0
     distort_m = min(checks)
@@ -542,7 +611,7 @@ def _decide(r: dict) -> dict:
         conf = min(_soft(present_m), _soft(distort_m), _soft(misplaced_m))
     reason = None
     if distorted:
-        reason = ["coverage", "part", "scale", "precision"][int(np.argmin(checks))]
+        reason = ["coverage", "part", "scale", "precision", "extra"][int(np.argmin(checks))]
     return {"score": score, "confidence": conf, "present": present, "distorted": distorted,
             "misplaced": misplaced, "reason": reason}
 
@@ -569,6 +638,7 @@ def _note(d: dict, r: dict) -> str:
         "part": "part of it appears to be missing or incomplete",
         "scale": "it is drawn noticeably {} than expected".format("larger" if r["scale"] > 1 else "smaller"),
         "precision": "extra or irregular strokes make the shape unclear",
+        "extra": "the strokes stray from the expected shape (stretched, tilted or over-drawn)",
     }.get(d["reason"], "")
     where = "it sits {} than expected (about {:.0f}% of the rectangle width off)".format(
         _direction(r["shift"]), 100 * r["disp"])
