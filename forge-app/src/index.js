@@ -9,3 +9,4 @@ export {
   generatePreassessmentBrief,
   onGraphConnectionChange,
 } from './intake/index.js';
+export { setupHandler } from './setup/index.js';

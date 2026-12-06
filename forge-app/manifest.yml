@@ -151,6 +151,8 @@ modules:
     handler: index.onGraphConnectionChange
   - key: review-resolver
     handler: index.reviewHandler
+  - key: setup-resolver
+    handler: index.setupHandler
   jira:issuePanel:
   - key: constellate-review-panel
     resource: review-panel
@@ -167,6 +169,20 @@ modules:
       function: review-resolver
     render: native
     title: Constellate — Scoring Agreement
+  jira:adminPage:
+  - key: constellate-setup
+    resource: setup-page
+    resolver:
+      function: setup-resolver
+    render: native
+    title: Constellate Setup
+  - key: constellate-setup-start
+    resource: setup-page
+    resolver:
+      function: setup-resolver
+    render: native
+    title: Constellate Setup
+    useAsGetStarted: true
 resources:
 - key: intake-agent
   path: resources/intake-agent
@@ -174,9 +190,13 @@ resources:
   path: src/review/frontend/index.jsx
 - key: dashboard
   path: src/dashboard/frontend/index.jsx
+- key: setup-page
+  path: src/setup/frontend/index.jsx
 permissions:
   scopes:
   - delete:object:jira
+  - manage:jira-configuration
+  - manage:jira-project
   - read:jira-user
   - read:jira-work
   - read:object:jira
@@ -185,6 +205,10 @@ permissions:
   - read:servicedesk-request
   - read:space:confluence
   - storage:app
+  - write:app-data:jira
+  - write:confluence-space
   - write:jira-work
   - write:object:jira
   - write:page:confluence
+  - write:requesttype:jira-service-management
+  - write:space:confluence

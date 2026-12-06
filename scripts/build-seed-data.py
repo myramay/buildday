@@ -63,25 +63,38 @@ SCORE_VALUES = (0, 0.5, 1, 2)
 # Synthetic case intake data (8 cases, one per demo stage). Pseudonymous refs only.
 # Ratings use our own generic 0-3 frequency items (not any published instrument).
 # ---------------------------------------------------------------------------------------------
-RATING_SCALE = {
-    "id": "constellate-generic-0-3",
-    "name": "Constellate generic frequency items (synthetic placeholder scale)",
-    "anchors": {"0": "Rarely", "1": "Sometimes", "2": "Often", "3": "Very often"},
-    "items": {
-        "sustainedAttention": "Has trouble staying with a task until it is finished",
-        "activityLevel": "Is more physically restless than peers",
-        "followsInstructions": "Needs multi-step instructions repeated",
-        "peerInteraction": "Has difficulty joining group play or work",
-        "emotionalRegulation": "Has strong reactions that take a long time to settle",
-        "organization": "Loses or forgets materials needed for tasks",
-    },
-}
+# Ratings use the Constellate Behavior Checklist (demo), scale "cbc-demo-1": our own wording,
+# defined in forge-app/src/intake/scales.js (see docs/rating-scales.md). 5 domains x 4 items, 0-3.
+RATING_SCALE = {"id": "cbc-demo-1", "name": "Constellate Behavior Checklist (demo)"}
+CBC_DOMAINS = [("attention", "A"), ("hyperactivity", "H"), ("mood", "M"), ("social", "S"), ("learning", "L")]
+# Item patterns whose mean equals the domain level; variant 1 is a slightly lower teacher/parent echo.
+_PATTERNS = {0: [0, 0, 0, 0], 1: [1, 2, 0, 1], 2: [2, 3, 1, 2], 3: [3, 3, 3, 3]}
 
 
-def ratings(sa, al, fi, pi, er, org):
-    return {"scale": RATING_SCALE["id"], "items": {
-        "sustainedAttention": sa, "activityLevel": al, "followsInstructions": fi,
-        "peerInteraction": pi, "emotionalRegulation": er, "organization": org}}
+def _items_for(level, variant):
+    vals = list(_PATTERNS[level])
+    if variant and max(vals) > 0:
+        i = vals.index(max(vals))
+        vals[i] -= 1  # domain mean moves by 0.25 only: realistic, below the conflict threshold
+    return vals
+
+
+def ratings(sa, al, fi, pi, er, org, informant="parent", variant=0):
+    """Legacy 6-trait arguments mapped onto cbc-demo-1 domains."""
+    levels = {"attention": round((sa + fi) / 2), "hyperactivity": al, "mood": er, "social": pi, "learning": org}
+    items, domain_scores = [], {}
+    for domain, prefix in CBC_DOMAINS:
+        vals = _items_for(levels[domain], variant)
+        for n, v in enumerate(vals, start=1):
+            items.append({"id": f"{prefix}{n}", "domain": domain, "value": v})
+        domain_scores[domain] = round(sum(vals) / len(vals), 2)
+    return {"scale": RATING_SCALE["id"], "informant": informant, "completedAt": "2026-11-20T15:00:00Z",
+            "items": items, "domainScores": domain_scores, "synthetic": True}
+
+
+def teacher_echo(parent_args):
+    """Teacher form that broadly agrees with the parent form (no conflicts)."""
+    return ratings(*parent_args, informant="teacher", variant=1)
 
 
 CASES = [
@@ -98,32 +111,32 @@ CASES = [
          referralSource="Synthetic pediatrician referral",
          referralReason="Synthetic referral: visual-motor concerns raised at annual check-up.",
          parentFormStatus="received", teacherFormStatus="received",
-         parentRatings=ratings(2, 3, 2, 1, 2, 2), teacherRatings=ratings(2, 0, 2, 1, 1, 2)),
+         parentRatings=ratings(2, 3, 2, 1, 2, 2), teacherRatings=ratings(2, 0, 2, 1, 1, 2, informant="teacher")),
     dict(childRef="SYN-0004", stage="scoring_pending", ageYears=8, grade="3",
          referralSource="Synthetic family self-referral",
          referralReason="Synthetic referral: family wants an updated picture of planning and copying skills.",
          parentFormStatus="received", teacherFormStatus="received",
-         parentRatings=ratings(1, 1, 2, 0, 1, 2), teacherRatings=ratings(1, 1, 2, 1, 1, 2)),
+         parentRatings=ratings(1, 1, 2, 0, 1, 2), teacherRatings=teacher_echo((1, 1, 2, 0, 1, 2))),
     dict(childRef="SYN-0005", stage="needs_review", ageYears=11, grade="6",
          referralSource="Synthetic school psychologist referral",
          referralReason="Synthetic referral: organization and planning concerns across settings.",
          parentFormStatus="received", teacherFormStatus="received",
-         parentRatings=ratings(2, 1, 2, 1, 3, 3), teacherRatings=ratings(2, 1, 1, 1, 0, 3)),
+         parentRatings=ratings(2, 1, 2, 1, 3, 3), teacherRatings=ratings(2, 1, 2, 1, 0, 3, informant="teacher")),
     dict(childRef="SYN-0006", stage="needs_review", ageYears=12, grade="7",
          referralSource="Synthetic pediatric neurology referral",
          referralReason="Synthetic referral: follow-up of visual-spatial copying skills.",
          parentFormStatus="received", teacherFormStatus="received",
-         parentRatings=ratings(1, 0, 1, 1, 1, 1), teacherRatings=ratings(1, 1, 1, 0, 1, 1)),
+         parentRatings=ratings(1, 0, 1, 1, 1, 1), teacherRatings=teacher_echo((1, 0, 1, 1, 1, 1))),
     dict(childRef="SYN-0007", stage="complete", ageYears=9, grade="4",
          referralSource="Synthetic pediatrician referral",
          referralReason="Synthetic referral: handwriting and copying concerns.",
          parentFormStatus="received", teacherFormStatus="received",
-         parentRatings=ratings(2, 2, 2, 1, 1, 2), teacherRatings=ratings(2, 2, 1, 1, 1, 2)),
+         parentRatings=ratings(2, 2, 2, 1, 1, 2), teacherRatings=teacher_echo((2, 2, 2, 1, 1, 2))),
     dict(childRef="SYN-0008", stage="complete", ageYears=13, grade="8",
          referralSource="Synthetic school counselor referral",
          referralReason="Synthetic referral: re-check of planning skills before a school transition.",
          parentFormStatus="received", teacherFormStatus="received",
-         parentRatings=ratings(1, 1, 1, 2, 2, 1), teacherRatings=ratings(1, 1, 1, 2, 2, 2)),
+         parentRatings=ratings(1, 1, 1, 2, 2, 1), teacherRatings=teacher_echo((1, 1, 1, 2, 2, 1))),
 ]
 DRAWING_STAGES = {"scoring_pending", "needs_review", "complete"}
 DRAFT_STAGES = {"needs_review", "complete"}

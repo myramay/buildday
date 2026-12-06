@@ -1,4 +1,5 @@
 // Unit tests for the pure seed-plan logic (node:test, no Forge runtime needed).
+import { compareInformants } from '../src/intake/logic.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -54,10 +55,9 @@ test('SYN-0002 is missing only the teacher form; some cases have parent–teache
   const c2 = seedData.cases[1];
   assert.equal(c2.parentFormStatus, 'received');
   assert.equal(c2.teacherFormStatus, 'missing');
-  const conflicts = seedData.cases.filter((c) => c.parentRatings && c.teacherRatings).filter((c) =>
-    Object.keys(c.parentRatings.items).some(
-      (k) => Math.abs(c.parentRatings.items[k] - c.teacherRatings.items[k]) >= 2
-    )
+  // Uses the Intake Coordinator's own conflict logic (cbc-demo-1 domain means, default threshold).
+  const conflicts = seedData.cases.filter(
+    (c) => c.parentRatings && c.teacherRatings && compareInformants(c.parentRatings, c.teacherRatings).conflicts.length > 0
   );
   assert.ok(conflicts.length >= 2, 'expected at least two cases with informant conflicts');
 });

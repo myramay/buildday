@@ -9,6 +9,7 @@
 //
 // Everything produced here is labelled Synthetic and uses pseudonymous SYN- references only.
 
+import { getScale } from '../intake/scales.js';
 import {
   LABELS,
   CHILD_ITEMS,
@@ -159,12 +160,12 @@ const SYNTHETIC_PANEL = adfPanel(
   '🧪 Synthetic demo data — pseudonymous reference only, no real person. Created by Constellate Setup.'
 );
 
-function ratingSummaryLines(label, ratings, scale) {
+function ratingSummaryLines(label, ratings) {
   if (!ratings) return [`${label}: not received yet.`];
-  const items = scale?.items || {};
-  const anchors = scale?.anchors || {};
-  return Object.entries(ratings.items || {}).map(
-    ([k, v]) => `${label} — ${items[k] || k}: ${v} (${anchors[String(v)] || 'n/a'})`
+  const scale = getScale(ratings.scale);
+  const labelOf = (id) => scale?.domains.find((d) => d.id === id)?.label || id;
+  return Object.entries(ratings.domainScores || {}).map(
+    ([domain, v]) => `${label} — ${labelOf(domain)}: ${Number(v).toFixed(2)} (mean of 0–3 items, ${scale?.name || ratings.scale})`
   );
 }
 
@@ -215,8 +216,8 @@ export function buildCasePlan(c, data = {}) {
 
   const children = CHILD_ITEMS.map((item) => {
     let lines;
-    if (item.kind === 'parentForm') lines = ratingSummaryLines('Parent', c.parentRatings, scale);
-    else if (item.kind === 'teacherForm') lines = ratingSummaryLines('Teacher', c.teacherRatings, scale);
+    if (item.kind === 'parentForm') lines = ratingSummaryLines('Parent', c.parentRatings);
+    else if (item.kind === 'teacherForm') lines = ratingSummaryLines('Teacher', c.teacherRatings);
     else if (item.kind === 'scoreCfig')
       lines = stage.drawing
         ? [
