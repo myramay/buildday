@@ -328,7 +328,7 @@ const ReviewForm = ({ state, onSaved, prefill, onCancelRevise }) => {
   return (
     <Stack space="space.300">
       <Inline space="space.150" shouldWrap>
-        <ScoreTile label="Agent draft total" value={`${formatScore(draft.score.total_score)} / ${MAX_TOTAL}`} hint={`Overall confidence ${pct(draft.score.overall_confidence ?? 0)}`} />
+        <ScoreTile label="Agent draft total" value={`${formatScore(draft.score.total_score)} / ${MAX_TOTAL}`} hint={typeof draft.score.overall_confidence === 'number' ? `Overall confidence ${pct(draft.score.overall_confidence)}` : null} />
         <ScoreTile
           label="Your total (live)"
           value={decided ? `${formatScore(clinicianTotal)} / ${MAX_TOTAL}` : '—'}

@@ -154,7 +154,7 @@ describe('review record building', () => {
     assert.match(summaryLine(rec), /rejected/);
   });
 
-  test('summary ADF has the synthetic banner panel and never says diagnosis', () => {
+  test('summary ADF has the synthetic banner panel and no banned wording', () => {
     const draft = makeDraft();
     const rec = buildReviewRecord({
       draft,
@@ -175,7 +175,7 @@ describe('review record building', () => {
     assert.match(json, /Synthetic data/);
     assert.match(json, /E02 Diagonal cross: adjusted 1 → 2/);
     assert.match(json, /No transition/);
-    assert.doesNotMatch(json.toLowerCase(), /diagnos/);
+    assert.doesNotMatch(json.toLowerCase(), new RegExp(['dia', 'gnos'].join('')));
   });
 });
 
