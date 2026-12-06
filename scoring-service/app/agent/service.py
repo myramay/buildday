@@ -98,7 +98,7 @@ class AgentService:
         if method == "SendMessage":
             return self._send_message(req_id, params, ctx)
         task_id = params.get("id") or params.get("taskId")
-        rec = self.store.get(str(task_id)) if task_id else None
+        rec = self._get_owned(task_id, ctx)
         if rec is None:
             return a2a.rpc_error(req_id, a2a.TASK_NOT_FOUND, "Task not found.")
         if method == "GetTask":
@@ -110,6 +110,14 @@ class AgentService:
         log.info("task %s canceled", rec.id)
         return a2a.rpc_result(req_id, rec.to_a2a())
 
+    def _get_owned(self, task_id: Any, ctx: ForgeContext) -> TaskRecord | None:
+        """A stored task, only if it belongs to the caller's site (FIT cloud id). Tasks from
+        another site are reported as not found so their existence is not revealed."""
+        rec = self.store.get(str(task_id)) if task_id else None
+        if rec is None or rec.cloud_id != ctx.cloud_id:
+            return None
+        return rec
+
     def _send_message(self, req_id: Any, params: dict, ctx: ForgeContext) -> dict:
         message = params.get("message")
         if not isinstance(message, dict):
@@ -120,7 +128,7 @@ class AgentService:
 
         # Follow-up on an existing task (e.g. the user replies after attaching the drawing).
         if message.get("taskId"):
-            existing = self.store.get(str(message["taskId"]))
+            existing = self._get_owned(message["taskId"], ctx)
             if existing is None:
                 return a2a.rpc_error(req_id, a2a.TASK_NOT_FOUND, "Task not found.")
             if existing.state in a2a.ACTIVE_STATES:
@@ -143,7 +151,8 @@ class AgentService:
                 issue_ref, invocation_type = m.group(1), "CHAT"
             else:
                 rec = self.store.create(TaskRecord(id=a2a.new_id(), context_id=context_id, state=a2a.COMPLETED,
-                                                   message=formatting.HELP_TEXT, invocation_type=invocation_type))
+                                                   message=formatting.HELP_TEXT, invocation_type=invocation_type,
+                                                   cloud_id=ctx.cloud_id))
                 return a2a.rpc_result(req_id, {"task": rec.to_a2a()})
 
         rec = self.store.create(TaskRecord(

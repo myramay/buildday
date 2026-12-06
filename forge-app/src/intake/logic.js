@@ -485,3 +485,109 @@ export function summarizeCaseStatus(ctx, { threshold } = {}) {
     synthetic: true,
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Pseudonymous refs (SYN-0002) → case lookup, and the cross-case list
+// ---------------------------------------------------------------------------------------------
+
+const CHILD_REF_RE = /^SYN-\d{4}$/i;
+
+/** True when `raw` is a pseudonymous child ref such as "SYN-0002" (case-insensitive). */
+export function isChildRef(raw) {
+  return CHILD_REF_RE.test(String(raw || '').trim());
+}
+
+/** Jira project keys: uppercase letter followed by uppercase letters, digits or underscores. */
+function assertProjectKey(projectKey) {
+  if (!/^[A-Z][A-Z0-9_]{0,9}$/.test(String(projectKey || ''))) throw new Error(`Invalid project key ${projectKey}`);
+}
+
+/**
+ * JQL that finds the case for a child ref. The ref is searched as a phrase in the summary
+ * (case summaries are "Evaluation case — SYN-0002 (Synthetic)"); the results are then checked
+ * exactly with pickCaseByRef because text search is fuzzy.
+ */
+export function caseByRefJql(projectKey, ref) {
+  assertProjectKey(projectKey);
+  const r = String(ref || '').trim().toUpperCase();
+  if (!CHILD_REF_RE.test(r)) throw new Error(`Invalid child ref ${ref}`);
+  return `project = "${projectKey}" AND labels = "${LABELS.case}" AND summary ~ "\\"${r}\\"" ORDER BY created DESC`;
+}
+
+/** JQL for every Constellate case in the project (oldest first, so SYN refs read in order). */
+export function listCasesJql(projectKey) {
+  assertProjectKey(projectKey);
+  return `project = "${projectKey}" AND labels = "${LABELS.case}" ORDER BY created ASC`;
+}
+
+/**
+ * From JQL search results, pick the case whose constellate.case childRef (or summary) is exactly
+ * `ref`. Returns the issue key or null.
+ */
+export function pickCaseByRef(issues = [], ref, propKey = 'constellate.case') {
+  const want = String(ref || '').trim().toUpperCase();
+  if (!CHILD_REF_RE.test(want)) return null;
+  const byProp = issues.find((i) => String(i.properties?.[propKey]?.childRef || '').toUpperCase() === want);
+  if (byProp) return byProp.key;
+  const re = new RegExp(`(^|[^A-Z0-9])${want}([^0-9]|$)`, 'i');
+  const bySummary = issues.find((i) => re.test(String(i.fields?.summary || '')));
+  return bySummary ? bySummary.key : null;
+}
+
+/** One row of the cross-case list: stage, forms, informant conflicts and what is missing. */
+export function caseListRow(ctx, { threshold } = {}) {
+  const data = ctx.caseData || {};
+  const stage = scoringStage(ctx);
+  const conflicts = compareInformants(data.parentRatings, data.teacherRatings, threshold);
+  const completeness = checkCompleteness(ctx);
+  return {
+    caseKey: ctx.caseKey,
+    childRef: data.childRef || null,
+    caseStatus: ctx.caseStatus || null,
+    forms: {
+      parent: formReceived(ctx, 'parent') ? 'received' : 'missing',
+      teacher: formReceived(ctx, 'teacher') ? 'received' : 'missing',
+    },
+    scoringStage: stage.stage,
+    scoringText: stage.text,
+    conflictsAvailable: conflicts.available,
+    informantConflicts: conflicts.available
+      ? conflicts.conflicts.map((c) => ({ domain: c.label, parent: c.parent, teacher: c.teacher, difference: c.difference }))
+      : [],
+    missing: completeness.missing,
+    ready: completeness.ready,
+    briefUrl: ctx.brief?.url || null,
+  };
+}
+
+/** Roll caseListRow()s up into a message the agent can relay for cross-case questions. */
+export function summarizeCaseList(rows = [], { threshold = CONFLICT_THRESHOLD_DEFAULT, truncated = false, skipped = [] } = {}) {
+  const label = (r) => `${r.childRef || '(no ref)'} (${r.caseKey})`;
+  const withConflicts = rows.filter((r) => r.informantConflicts.length);
+  const missingParent = rows.filter((r) => r.forms.parent === 'missing');
+  const missingTeacher = rows.filter((r) => r.forms.teacher === 'missing');
+  const readyToScore = rows.filter((r) => r.scoringStage === 'awaiting-draft');
+  const pendingReview = rows.filter((r) => r.scoringStage === 'draft-pending-review');
+  const lines = [
+    `${rows.length} Constellate case${rows.length === 1 ? '' : 's'} (synthetic demo data)${truncated ? '; the list was truncated' : ''}.`,
+    withConflicts.length
+      ? `Parent–teacher differences of ${fmt(threshold)} or more: ${withConflicts
+          .map((r) => `${label(r)}: ${r.informantConflicts.map((c) => c.domain).join(', ')}`)
+          .join('; ')}. These are prompts for the clinician to explore, not conclusions.`
+      : `No case has parent–teacher differences of ${fmt(threshold)} or more (cases missing a form cannot be compared).`,
+    missingParent.length ? `Parent form missing: ${missingParent.map(label).join(', ')}.` : 'Every case has its parent form.',
+    missingTeacher.length ? `Teacher form missing: ${missingTeacher.map(label).join(', ')}.` : 'Every case has its teacher form.',
+    readyToScore.length ? `Drawing attached, not yet scored: ${readyToScore.map(label).join(', ')}.` : null,
+    pendingReview.length ? `Draft scores pending clinician review: ${pendingReview.map(label).join(', ')}.` : null,
+    skipped.length ? `Could not read: ${skipped.join(', ')}.` : null,
+  ].filter(Boolean);
+  return {
+    count: rows.length,
+    threshold,
+    truncated,
+    cases: rows,
+    casesWithConflicts: withConflicts.map((r) => r.childRef || r.caseKey),
+    message: lines.join('\n'),
+    synthetic: true,
+  };
+}

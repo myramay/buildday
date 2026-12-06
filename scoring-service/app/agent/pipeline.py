@@ -18,8 +18,7 @@ from app.agent import a2a, formatting
 from app.agent.jira_client import JiraClient, JiraError
 from app.agent.scorer import ScoreFn, ScorerUnavailable
 from app.contracts import (
-    ANNOTATED_PREFIX, FIELD_CONFIDENCE, FIELD_DRAFT_SCORE, LABEL_DRAFTED, LABEL_NEEDS_REVIEW,
-    PROP_DRAFT_SCORE, STATUS_NEEDS_REVIEW,
+    ANNOTATED_PREFIX, LABEL_DRAFTED, LABEL_NEEDS_REVIEW, PROP_DRAFT_SCORE, STATUS_NEEDS_REVIEW,
 )
 
 log = logging.getLogger("constellate.agent.pipeline")
@@ -156,18 +155,8 @@ async def run_pipeline(
             "synthetic": True,
         }
 
-        # 5. Fields (best effort)
-        for name, value in ((FIELD_DRAFT_SCORE, score.get("total_score")),
-                            (FIELD_CONFIDENCE, round(float(score.get("overall_confidence") or 0) * 100, 1))):
-            try:
-                fid = await jira.find_field_id(name)
-                if not fid:
-                    warnings.append(f"Custom field not found: {name}")
-                    continue
-                await jira.set_app_field_value(fid, issue_id, value)
-            except (JiraError, ValueError) as exc:
-                warnings.append(f"Could not set field {name} ({exc}).")
-        checkpoint()
+        # 5. (No custom fields: the app ships no jira:customField module. The draft total and
+        #    confidence live in the constellate.draftScore issue property above.)
 
         if len(json.dumps(draft)) > PROPERTY_LIMIT:
             for el in draft["score"].get("per_element", []):

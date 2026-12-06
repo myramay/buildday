@@ -155,6 +155,7 @@ export async function generateBrief(ctx, { threshold } = {}) {
         message: `Could not publish the brief. Confluence: ${reason} Jira comment fallback also failed (HTTP ${fallback.status}).`,
       };
     }
+    const fallbackWarnings = [];
     await setIssueProperty(ctx.caseKey, INTAKE_PROPS.brief, {
       schema: 1,
       kind: 'jira-comment',
@@ -163,7 +164,10 @@ export async function generateBrief(ctx, { threshold } = {}) {
       createdAt: ctx.brief?.createdAt || now,
       updatedAt: now,
       synthetic: true,
-    }).catch(() => {});
+    }).catch((e) => {
+      console.warn('[brief] could not save brief pointer', e?.message);
+      fallbackWarnings.push(`Could not save brief pointer: ${e?.message || e}`);
+    });
     return {
       caseKey: ctx.caseKey,
       childRef: model.childRef,
@@ -171,6 +175,7 @@ export async function generateBrief(ctx, { threshold } = {}) {
       title: model.title,
       confluenceStatus: err.status || null,
       message: `The brief could not go to Confluence: ${reason} I posted the full brief as a comment on ${ctx.caseKey} instead.`,
+      warnings: fallbackWarnings,
       synthetic: true,
     };
   }

@@ -13,6 +13,31 @@ export const ACTIONS = ['accept', 'adjust', 'reject'];
 export const LOW_CONFIDENCE = 0.6;
 const MAX_COMMENT = 500;
 
+export class PanelError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+/**
+ * The only trusted issue key is the one Forge signs into the invocation context
+ * (context.extension.issue.key). A key sent by the client is never used: a page without an
+ * issue context (for example the global dashboard page) cannot read or write any work item,
+ * and a client value that disagrees with the signed context is refused.
+ */
+export function trustedIssueKey(payload, context) {
+  const fromContext = context?.extension?.issue?.key;
+  if (!fromContext || typeof fromContext !== 'string') {
+    throw new PanelError('NO_ISSUE', 'Open this panel on a work item to review a draft score.');
+  }
+  const fromPayload = payload?.issueKey;
+  if (fromPayload && fromPayload !== fromContext) {
+    throw new PanelError('ISSUE_MISMATCH', 'This panel is not open on the requested work item.');
+  }
+  return fromContext;
+}
+
 export class ReviewValidationError extends Error {
   constructor(message, details = []) {
     super(message);

@@ -80,9 +80,6 @@ def start_fake_jira(port: int, image: bytes, key: str, issue_id: str) -> Threadi
                     "labels": ["synthetic", "constellate-score-cfig"], "status": {"name": "To Do"}}})
             if path.startswith("/rest/api/3/attachment/content/"):
                 return self._send(200, raw=image, ctype="image/png")
-            if path == "/rest/api/3/field":
-                return self._send(200, [{"id": "customfield_10050", "name": "Constellate Draft Score"},
-                                        {"id": "customfield_10051", "name": "Constellate Agent Confidence"}])
             if path.endswith("/transitions"):
                 return self._send(200, {"transitions": [{"id": "31", "name": "Review",
                                                          "to": {"name": "Needs Clinician Review"}}]})

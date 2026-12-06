@@ -188,11 +188,8 @@ def test_assignment_completes_full_pipeline(tmp_path):
     assert draft["invocationType"] == "ISSUE_ASSIGNMENT" and draft["runId"].startswith("run_")
     assert "annotated_image" not in draft["score"] and len(draft["score"]["per_element"]) == 18
     assert draft["warnings"] == []
-    # fields
-    field_puts = fake.find("PUT", "/app/field/")
-    assert {c[1] for c in field_puts} == {"/rest/api/3/app/field/customfield_10050/value",
-                                           "/rest/api/3/app/field/customfield_10051/value"}
-    assert field_puts[0][2]["updates"][0]["issueIds"] == [10045]
+    # no custom-field step (the app ships no jira:customField module)
+    assert not fake.find("GET", "/rest/api/3/field") and not fake.find("PUT", "/app/field/")
     # transition to Needs Clinician Review (id 31)
     assert fake.find("POST", "/transitions")[0][2] == {"transition": {"id": "31"}}
     # comment
@@ -221,7 +218,8 @@ def test_no_transition_adds_needs_review_label(tmp_path):
     assert {"add": "constellate-needs-review"} in labels and {"add": "constellate-drafted"} in labels
     assert "constellate-needs-review" in fake.comments()[0]
     draft = fake.find("PUT", "/properties/")[0][2]
-    assert "Custom field not found: Constellate Draft Score" in draft["warnings"]
+    assert not any("Custom field" in w for w in draft["warnings"])
+    assert "Custom field" not in fake.comments()[0]
 
 
 def test_review_fallback_status(tmp_path):
@@ -322,6 +320,23 @@ def test_cancel_task(tmp_path):
         assert r.json()["error"]["code"] == -32002
     assert not fake.find("PUT", "/properties/")
     assert not fake.comments()
+
+
+def test_get_and_cancel_task_from_another_site_is_not_found(tmp_path):
+    fake = FakeJira()
+    client, _ = make_client(tmp_path, fake)
+    other = {**headers(), "authorization": "Bearer " + fit_token(
+        {"app": {"apiBaseUrl": "https://jira.test/ex/jira/cloud-2", "id": "ari:cloud:ecosystem::app/test"},
+         "context": {"cloudId": "cloud-2", "siteUrl": "https://other.test"}})}
+    with client:
+        task = send(client, ASSIGN)["result"]["task"]
+        poll_until_done(client, task["id"])
+        for method in ("GetTask", "CancelTask"):
+            r = client.post("/a2a/json-rpc", headers=other,
+                            json={"jsonrpc": "2.0", "id": "x", "method": method, "params": {"id": task["id"]}})
+            assert r.json()["error"]["code"] == -32001, r.json()
+        # same site still sees it
+        assert get_task(client, task["id"])["result"]["id"] == task["id"]
 
 
 def test_help_for_chat_and_errors(tmp_path):

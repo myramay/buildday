@@ -10,8 +10,8 @@
 
 import { kvs } from '@forge/kvs';
 import { INTAKE_KVS, CONFLICT_THRESHOLD_DEFAULT } from './config.js';
-import { checkCompleteness, compareInformants, buildTeacherReminder, summarizeCaseStatus } from './logic.js';
-import { resolveCaseKey, loadCaseContext, CaseLookupError } from './case-context.js';
+import { checkCompleteness, compareInformants, buildTeacherReminder, summarizeCaseStatus, caseListRow, summarizeCaseList } from './logic.js';
+import { resolveCaseKey, loadCaseContext, listCaseKeys, CaseLookupError } from './case-context.js';
 import { asUserOrApp } from './jira-api.js';
 import { generateBrief } from '../brief/publish.js';
 
@@ -36,7 +36,7 @@ async function threshold(payload) {
 async function withCase(payload, fn) {
   const raw = keyFromPayload(payload);
   if (!raw) {
-    return { error: true, message: 'Which case? Give a case key such as CNST-10, or open the case work item and ask again.' };
+    return { error: true, message: 'Which case? Give a child ref such as SYN-0002 or a case key such as CNST-10, or open the case work item and ask again.' };
   }
   try {
     const requester = asUserOrApp();
@@ -84,4 +84,32 @@ export async function summarizeCase(payload) {
 export async function generatePreassessmentBrief(payload) {
   const t = await threshold(payload);
   return withCase(payload, async (ctx) => generateBrief(ctx, { threshold: t }));
+}
+
+/**
+ * action: list-cases (GET) — every Constellate case in the configured project with its forms,
+ * scoring stage, informant conflicts and what is missing. For cross-case questions such as
+ * "which cases have parent–teacher conflicts?" or "what's missing across cases?".
+ */
+export async function listCases(payload) {
+  const t = await threshold(payload);
+  try {
+    const requester = asUserOrApp();
+    const { keys, truncated } = await listCaseKeys(requester);
+    const rows = [];
+    const skipped = [];
+    // Small batches: each case is 1 + 4 Jira reads.
+    for (let i = 0; i < keys.length; i += 5) {
+      const batch = keys.slice(i, i + 5);
+      const results = await Promise.allSettled(batch.map((k) => loadCaseContext(requester, k)));
+      results.forEach((res, j) => {
+        if (res.status === 'fulfilled') rows.push(caseListRow(res.value, { threshold: t }));
+        else skipped.push(batch[j]);
+      });
+    }
+    return summarizeCaseList(rows, { threshold: t, truncated, skipped });
+  } catch (err) {
+    console.error('[intake] list-cases failed', err);
+    return { error: true, message: `Something went wrong listing the cases: ${err.message}` };
+  }
 }

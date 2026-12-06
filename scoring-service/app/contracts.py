@@ -7,8 +7,6 @@ PROP_DRAFT_SCORE = "constellate.draftScore"
 LABEL_DRAFTED = "constellate-drafted"
 LABEL_NEEDS_REVIEW = "constellate-needs-review"
 STATUS_NEEDS_REVIEW = ["Needs Clinician Review", "In Review", "Review"]
-FIELD_DRAFT_SCORE = "Constellate Draft Score"
-FIELD_CONFIDENCE = "Constellate Agent Confidence"
 SYNTHETIC_NOTICE = "Draft score for clinician review. Not a clinical determination."
 SYNTHETIC_BANNER = (
     "🧪 Synthetic data — Draft score for clinician review. "
