@@ -1,0 +1,44 @@
+# Workstream E — Constellate Setup admin page + synthetic seed data.
+# The lead merges these entries into forge-app/manifest.yml and wires src/index.js:
+#   export { setupHandler } from './setup';
+#
+# jira:adminPage (https://developer.atlassian.com/platform/forge/manifest-reference/modules/jira-admin-page/):
+#  - `constellate-setup` is the page listed under Jira admin settings → Apps (sidebar).
+#  - `constellate-setup-start` reuses the same UI as the "Get started" button in Manage apps
+#    (useAsGetStarted; only one such entry is allowed and it cannot have pages/sections).
+modules:
+  jira:adminPage:
+    - key: constellate-setup
+      resource: setup-page
+      resolver:
+        function: setup-resolver
+      render: native
+      title: Constellate Setup
+    - key: constellate-setup-start
+      resource: setup-page
+      resolver:
+        function: setup-resolver
+      render: native
+      title: Constellate Setup
+      useAsGetStarted: true
+  function:
+    - key: setup-resolver
+      handler: index.setupHandler
+resources:
+  - key: setup-page
+    path: src/setup/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work                # project, createmeta, transitions, search, attachments
+    - write:jira-work               # create/delete work items, comments, attachments, properties, transitions
+    - read:jira-user                # GET /myself (project lead)
+    - manage:jira-configuration     # create project, statuses, workflows, GET /field
+    - manage:jira-project           # project settings
+    - write:app-data:jira           # app-owned custom field values (Constellate Draft Score / Agent Confidence)
+    - storage:app                   # KVS config:* , review:* , seed:case:*
+    - read:servicedesk-request      # GET /rest/servicedeskapi/servicedesk (+ request types)
+    - read:requesttype:jira-service-management   # JSM request types (granular, per JSM spec)
+    - write:requesttype:jira-service-management  # create "Evaluation referral" request type
+    - read:space:confluence         # GET /wiki/api/v2/spaces?keys=
+    - write:space:confluence        # POST /wiki/api/v2/spaces
+    - write:confluence-space        # POST /wiki/rest/api/space (classic fallback)
