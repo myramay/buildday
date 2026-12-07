@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Constellate for Jira: architecture</title>
+  <defs>
+    <marker id="ah-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#13203B"/>
+    </marker>
+    <marker id="ah-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="ah-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0E8C7E"/>
+    </marker>
+    <style>
+      .t  { font-size: 21px; font-weight: 700; fill: #13203B; }
+      .s  { font-size: 15px; fill: #56627A; }
+      .m  { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 14px; fill: #4F46E5; }
+      .zl { font-size: 14px; font-weight: 700; letter-spacing: 1.5px; fill: #56627A; }
+      .card { fill: #FFFFFF; stroke: #C9D1E0; stroke-width: 1.5; }
+      .ink   { stroke: #13203B; stroke-width: 2; fill: none; marker-end: url(#ah-ink); }
+      .ind   { stroke: #4F46E5; stroke-width: 3; fill: none; marker-end: url(#ah-indigo); }
+      .tea   { stroke: #0E8C7E; stroke-width: 2.5; fill: none; marker-end: url(#ah-teal); }
+      .chip  { fill: #EEF0FF; }
+      .ct    { font-size: 14px; fill: #13203B; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#FFFFFF"/>
+
+  <!-- Header -->
+  <text x="40" y="60" font-size="32" font-weight="700" fill="#13203B">Constellate for Jira · architecture</text>
+  <text x="40" y="92" font-size="17" fill="#56627A">Assign the drawing to an agent → explained draft score → the clinician decides → agreement is measured</text>
+  <rect x="1360" y="40" width="210" height="38" rx="19" fill="#13203B"/>
+  <text x="1465" y="65" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">SYNTHETIC DATA ONLY</text>
+
+  <!-- Zones -->
+  <rect x="30" y="115" width="1120" height="755" rx="18" fill="#F4F6FB" stroke="#C9D1E0" stroke-width="1.5"/>
+  <text x="54" y="145" class="zl">ATLASSIAN CLOUD SITE · FORGE APP (NODE 24, UI KIT)</text>
+  <rect x="1190" y="115" width="380" height="455" rx="18" fill="#F4F6FB" stroke="#4F46E5" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="1214" y="145" class="zl">SCORING SERVICE · FLY.IO</text>
+
+  <!-- Row A: intake -->
+  <rect x="60" y="160" width="290" height="90" rx="10" class="card"/>
+  <text x="80" y="194" class="t">JSM referral</text>
+  <text x="80" y="220" class="s">"Evaluation referral" request</text>
+  <text x="80" y="240" class="s">service space Constellate Referrals</text>
+
+  <rect x="420" y="160" width="290" height="90" rx="10" class="card"/>
+  <text x="440" y="194" class="t">Forge trigger</text>
+  <text x="440" y="220" class="m">avi:jira:created:issue</text>
+  <text x="440" y="240" class="s">referral-created-trigger</text>
+
+  <rect x="780" y="160" width="340" height="90" rx="10" class="card"/>
+  <text x="800" y="194" class="t">Jira case · project CNST</text>
+  <text x="800" y="220" class="s">+ 4 child items: parent form, teacher</text>
+  <text x="800" y="240" class="s">form, Score: Complex Figure, report</text>
+
+  <line x1="350" y1="205" x2="418" y2="205" class="ink"/>
+  <line x1="710" y1="205" x2="778" y2="205" class="ink"/>
+  <!-- child item to clinician -->
+  <polyline points="950,250 950,274 205,274 205,298" class="ink"/>
+
+  <!-- Row B: assign -->
+  <rect x="60" y="300" width="290" height="100" rx="10" fill="#E7F6F3" stroke="#0E8C7E" stroke-width="2"/>
+  <text x="80" y="336" class="t" fill="#0E8C7E" style="fill:#0E8C7E">Clinician</text>
+  <text x="80" y="362" class="s">assigns "Score: Complex Figure"</text>
+  <text x="80" y="383" class="s">with Jira's Agents button</text>
+
+  <rect x="420" y="300" width="290" height="100" rx="10" fill="#4F46E5"/>
+  <text x="440" y="336" font-size="20" font-weight="700" fill="#FFFFFF">Constellate Scoring Agent</text>
+  <text x="440" y="362" font-size="14" fill="#FFFFFF" font-family="'SF Mono', Menlo, Consolas, monospace">rovo:agentConnector</text>
+  <text x="440" y="383" font-size="15" fill="#E0E3FF">assignable teammate (A2A)</text>
+
+  <line x1="350" y1="350" x2="418" y2="350" class="tea"/>
+  <text x="384" y="336" font-size="13" fill="#0E8C7E" text-anchor="middle">assign</text>
+
+  <!-- A2A call -->
+  <line x1="710" y1="350" x2="1208" y2="350" class="ind"/>
+  <text x="955" y="336" font-size="16" font-weight="700" fill="#4F46E5" text-anchor="middle">A2A 1.0 JSON-RPC over Forge Remote</text>
+  <text x="955" y="374" font-size="14" fill="#56627A" text-anchor="middle">Forge Invocation Token · RS256, verified via JWKS</text>
+
+  <!-- Scoring service -->
+  <rect x="1210" y="160" width="340" height="240" rx="10" class="card"/>
+  <text x="1230" y="194" class="t">FastAPI · /a2a/json-rpc</text>
+  <text x="1230" y="218" class="s">Python, always-on Fly.io machine</text>
+  <text x="1230" y="252" class="ct"><tspan font-weight="700" fill="#4F46E5">1</tspan>  Verify FIT: aud, iss, exp vs JWKS</text>
+  <text x="1230" y="280" class="ct"><tspan font-weight="700" fill="#4F46E5">2</tspan>  SendMessage → TASK_STATE_WORKING</text>
+  <text x="1230" y="308" class="ct"><tspan font-weight="700" fill="#4F46E5">3</tspan>  Download the drawing from Jira</text>
+  <text x="1230" y="336" class="ct"><tspan font-weight="700" fill="#4F46E5">4</tspan>  Score in the background</text>
+  <text x="1230" y="364" class="ct"><tspan font-weight="700" fill="#4F46E5">5</tspan>  GetTask → TASK_STATE_COMPLETED</text>
+
+  <line x1="1380" y1="400" x2="1380" y2="428" class="ind"/>
+
+  <rect x="1210" y="430" width="340" height="120" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2"/>
+  <text x="1230" y="464" class="t">OpenCV scoring engine</text>
+  <text x="1230" y="490" class="s">rubric ccf-1.0 · 18 elements · max 36</text>
+  <text x="1230" y="512" class="s">score, confidence and flags per element</text>
+  <text x="1230" y="534" class="s">+ annotated PNG · no learned model, no LLM</text>
+
+  <!-- Write-back -->
+  <line x1="1210" y1="505" x2="1122" y2="505" class="ind"/>
+
+  <rect x="420" y="445" width="700" height="120" rx="10" class="card"/>
+  <text x="440" y="479" class="t">Draft written back to the work item (Jira REST)</text>
+  <rect x="440" y="494" width="325" height="28" rx="6" class="chip"/>
+  <text x="452" y="513" class="ct">ADF comment: per-element table, confidence</text>
+  <rect x="775" y="494" width="325" height="28" rx="6" class="chip"/>
+  <text x="787" y="513" class="ct">Annotated drawing attachment</text>
+  <rect x="440" y="528" width="325" height="28" rx="6" class="chip"/>
+  <text x="452" y="547" class="ct">Issue property constellate.draftScore</text>
+  <rect x="775" y="528" width="325" height="28" rx="6" class="chip"/>
+  <text x="787" y="547" class="ct">Transition → <tspan font-weight="700">Needs Clinician Review</tspan></text>
+
+  <polyline points="420,505 205,505 205,613" class="ink"/>
+  <text x="312" y="496" font-size="14" fill="#56627A" text-anchor="middle">panel reads the draft</text>
+
+  <!-- Row D: review loop -->
+  <rect x="60" y="615" width="300" height="120" rx="10" fill="#E7F6F3" stroke="#0E8C7E" stroke-width="2"/>
+  <text x="80" y="649" class="t" style="fill:#0E8C7E">Constellate Review</text>
+  <text x="80" y="673" class="m">jira:issuePanel · UI Kit</text>
+  <text x="80" y="696" class="s">Clinician: Accept / Adjust / Reject</text>
+  <text x="80" y="718" class="s"><tspan font-weight="700" fill="#0E8C7E">Check these first</tspan> (guidance)</text>
+
+  <rect x="440" y="615" width="280" height="120" rx="10" class="card"/>
+  <text x="460" y="649" class="t">Review records</text>
+  <text x="460" y="673" class="m">Forge KVS · review:{issueId}</text>
+  <text x="460" y="696" class="s">agent vs final, per element</text>
+  <text x="460" y="718" class="s">item moves to Scored</text>
+
+  <line x1="360" y1="650" x2="438" y2="650" class="tea"/>
+  <text x="400" y="638" font-size="13" fill="#0E8C7E" text-anchor="middle">save</text>
+  <line x1="440" y1="702" x2="362" y2="702" class="ink" stroke-dasharray="5 4"/>
+  <text x="400" y="722" font-size="13" fill="#56627A" text-anchor="middle">history</text>
+
+  <rect x="780" y="615" width="340" height="120" rx="10" class="card"/>
+  <text x="800" y="649" class="t">Agreement dashboard</text>
+  <text x="800" y="673" class="m">jira:globalPage · charts</text>
+  <text x="800" y="696" class="s">% accepted unchanged, mean |adjustment|</text>
+  <text x="800" y="718" class="s">per-element agreement, hardest elements</text>
+
+  <line x1="720" y1="675" x2="778" y2="675" class="ink"/>
+
+  <!-- Row E: Rovo intake -->
+  <rect x="60" y="770" width="250" height="85" rx="10" class="card"/>
+  <text x="80" y="802" class="t">Intake Coordinator</text>
+  <text x="80" y="826" class="m">rovo:agent</text>
+  <text x="80" y="845" class="s">in Rovo Chat</text>
+
+  <rect x="350" y="770" width="260" height="85" rx="10" class="card"/>
+  <text x="370" y="802" class="t">Reusable actions</text>
+  <text x="370" y="826" class="s">7 actions + <tspan class="m">rovo:skill</tspan></text>
+  <text x="370" y="845" class="s">incl. score-work-item</text>
+
+  <rect x="650" y="770" width="220" height="85" rx="10" class="card"/>
+  <text x="670" y="802" class="t">Confluence brief</text>
+  <text x="670" y="826" class="s">pre-assessment brief,</text>
+  <text x="670" y="845" class="s">linked from the case</text>
+
+  <rect x="910" y="770" width="210" height="85" rx="10" class="card"/>
+  <text x="930" y="802" class="t">Teamwork Graph</text>
+  <text x="930" y="826" class="m">graph:connector</text>
+  <text x="930" y="845" class="s">brief as a document</text>
+
+  <line x1="310" y1="812" x2="348" y2="812" class="ink"/>
+  <line x1="610" y1="812" x2="648" y2="812" class="ink"/>
+  <line x1="870" y1="812" x2="908" y2="812" class="ink"/>
+
+  <!-- Guardrails -->
+  <rect x="1190" y="610" width="380" height="260" rx="18" fill="#13203B"/>
+  <text x="1214" y="643" class="zl" style="fill:#A9B4CC">GUARDRAILS</text>
+  <text x="1214" y="684" font-size="20" font-weight="700" fill="#FFFFFF">No Forge LLM APIs</text>
+  <text x="1214" y="708" font-size="15" fill="#C9D1E0">Rovo reasons; our CV service scores.</text>
+  <text x="1214" y="754" font-size="20" font-weight="700" fill="#FFFFFF">Synthetic data only</text>
+  <text x="1214" y="778" font-size="15" fill="#C9D1E0">Pseudonymous SYN-000x cases, labelled.</text>
+  <text x="1214" y="824" font-size="20" font-weight="700" fill="#5FD3C2">Clinician has the final say</text>
+  <text x="1214" y="848" font-size="15" fill="#C9D1E0">Draft score for clinician review.</text>
+</svg>

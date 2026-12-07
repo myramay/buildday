@@ -1,0 +1,3700 @@
+[
+ {
+  "id": "EVAL-001",
+  "file": "EVAL-001.png",
+  "seed": 1001,
+  "profile": "complete",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 36.0,
+  "render": {
+   "theta_deg": -4.28,
+   "unit_px": 383.51
+  }
+ },
+ {
+  "id": "EVAL-002",
+  "file": "EVAL-002.png",
+  "seed": 1002,
+  "profile": "complete",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 36.0,
+  "render": {
+   "theta_deg": 7.61,
+   "unit_px": 415.6
+  }
+ },
+ {
+  "id": "EVAL-003",
+  "file": "EVAL-003.png",
+  "seed": 1003,
+  "profile": "complete",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.1,
+     0.108
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.041,
+     -0.141
+    ]
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 33.0,
+  "render": {
+   "theta_deg": 0.12,
+   "unit_px": 383.3
+  }
+ },
+ {
+  "id": "EVAL-004",
+  "file": "EVAL-004.png",
+  "seed": 1004,
+  "profile": "complete",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.06,
+     0.119
+    ]
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.127,
+     -0.138
+    ]
+   }
+  ],
+  "total_score": 34.0,
+  "render": {
+   "theta_deg": -0.77,
+   "unit_px": 427.74
+  }
+ },
+ {
+  "id": "EVAL-005",
+  "file": "EVAL-005.png",
+  "seed": 1005,
+  "profile": "complete",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.135,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.053,
+     0.159
+    ]
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "drop_stroke"
+   }
+  ],
+  "total_score": 31.0,
+  "render": {
+   "theta_deg": -0.21,
+   "unit_px": 432.7
+  }
+ },
+ {
+  "id": "EVAL-006",
+  "file": "EVAL-006.png",
+  "seed": 1006,
+  "profile": "complete",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 36.0,
+  "render": {
+   "theta_deg": 3.58,
+   "unit_px": 385.56
+  }
+ },
+ {
+  "id": "EVAL-007",
+  "file": "EVAL-007.png",
+  "seed": 1007,
+  "profile": "typical",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E08",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.107,
+     -0.066
+    ]
+   },
+   {
+    "element_id": "E09",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E10",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "rotate"
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.152,
+     0.055
+    ]
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "rotate",
+    "offset": [
+     0.043,
+     0.171
+    ]
+   },
+   {
+    "element_id": "E16",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "drop_stroke",
+    "offset": [
+     -0.144,
+     -0.054
+    ]
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 23.0,
+  "render": {
+   "theta_deg": 9.62,
+   "unit_px": 418.19
+  }
+ },
+ {
+  "id": "EVAL-008",
+  "file": "EVAL-008.png",
+  "seed": 1008,
+  "profile": "typical",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E04",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     -0.024,
+     -0.182
+    ]
+   },
+   {
+    "element_id": "E08",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     -0.099,
+     0.075
+    ]
+   },
+   {
+    "element_id": "E09",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "rotate"
+   },
+   {
+    "element_id": "E10",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E11",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E17",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.031,
+     0.152
+    ]
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 24.0,
+  "render": {
+   "theta_deg": 5.79,
+   "unit_px": 394.72
+  }
+ },
+ {
+  "id": "EVAL-009",
+  "file": "EVAL-009.png",
+  "seed": 1009,
+  "profile": "typical",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.0,
+     0.149
+    ]
+   },
+   {
+    "element_id": "E04",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.168,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E05",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E06",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.148,
+     0.092
+    ]
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.16,
+     0.096
+    ]
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "rotate"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 27.0,
+  "render": {
+   "theta_deg": 1.01,
+   "unit_px": 409.38
+  }
+ },
+ {
+  "id": "EVAL-010",
+  "file": "EVAL-010.png",
+  "seed": 1010,
+  "profile": "typical",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     0.178,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.0,
+     0.142
+    ]
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E07",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     -0.119,
+     0.03
+    ]
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E10",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.06,
+     -0.107
+    ]
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.096,
+     -0.144
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "drop_stroke"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     -0.008,
+     -0.154
+    ]
+   }
+  ],
+  "total_score": 22.5,
+  "render": {
+   "theta_deg": -2.78,
+   "unit_px": 426.5
+  }
+ },
+ {
+  "id": "EVAL-011",
+  "file": "EVAL-011.png",
+  "seed": 1011,
+  "profile": "typical",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "drop_stroke"
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E12",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.077,
+     -0.154
+    ]
+   },
+   {
+    "element_id": "E13",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 30.0,
+  "render": {
+   "theta_deg": -2.68,
+   "unit_px": 396.33
+  }
+ },
+ {
+  "id": "EVAL-012",
+  "file": "EVAL-012.png",
+  "seed": 1012,
+  "profile": "typical",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.061,
+     0.107
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.071,
+     0.156
+    ]
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 31.0,
+  "render": {
+   "theta_deg": -9.55,
+   "unit_px": 417.15
+  }
+ },
+ {
+  "id": "EVAL-013",
+  "file": "EVAL-013.png",
+  "seed": 1013,
+  "profile": "typical",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     0.0,
+     0.13
+    ]
+   },
+   {
+    "element_id": "E04",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "rotate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E16",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E17",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.031,
+     0.131
+    ]
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 26.5,
+  "render": {
+   "theta_deg": -7.95,
+   "unit_px": 385.77
+  }
+ },
+ {
+  "id": "EVAL-014",
+  "file": "EVAL-014.png",
+  "seed": 1014,
+  "profile": "typical",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "corner"
+   },
+   {
+    "element_id": "E02",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E05",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "drop_stroke_half"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "rotate",
+    "offset": [
+     0.0,
+     -0.176
+    ]
+   },
+   {
+    "element_id": "E10",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.15,
+     -0.043
+    ]
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.116,
+     0.052
+    ]
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E16",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.176,
+     -0.051
+    ]
+   },
+   {
+    "element_id": "E17",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 22.5,
+  "render": {
+   "theta_deg": 6.4,
+   "unit_px": 394.13
+  }
+ },
+ {
+  "id": "EVAL-015",
+  "file": "EVAL-015.png",
+  "seed": 1015,
+  "profile": "sparse",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.0,
+     0.149
+    ]
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "drop_stroke_half",
+    "offset": [
+     -0.141,
+     0.047
+    ]
+   },
+   {
+    "element_id": "E06",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "rotate",
+    "offset": [
+     0.053,
+     -0.113
+    ]
+   },
+   {
+    "element_id": "E13",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     0.028,
+     -0.186
+    ]
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E16",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E17",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 21.5,
+  "render": {
+   "theta_deg": 6.45,
+   "unit_px": 422.51
+  }
+ },
+ {
+  "id": "EVAL-016",
+  "file": "EVAL-016.png",
+  "seed": 1016,
+  "profile": "sparse",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "rotate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E09",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E10",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.084,
+     0.13
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E18",
+    "score": 0,
+    "state": "omitted"
+   }
+  ],
+  "total_score": 20.0,
+  "render": {
+   "theta_deg": 6.75,
+   "unit_px": 387.62
+  }
+ },
+ {
+  "id": "EVAL-017",
+  "file": "EVAL-017.png",
+  "seed": 1017,
+  "profile": "sparse",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E02",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "bend",
+    "offset": [
+     -0.135,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E05",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E06",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E07",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E08",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E14",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 16.5,
+  "render": {
+   "theta_deg": 8.61,
+   "unit_px": 393.94
+  }
+ },
+ {
+  "id": "EVAL-018",
+  "file": "EVAL-018.png",
+  "seed": 1018,
+  "profile": "sparse",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "corner"
+   },
+   {
+    "element_id": "E02",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.134,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E05",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E08",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E09",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E10",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E11",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E12",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E16",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 15.0,
+  "render": {
+   "theta_deg": -7.57,
+   "unit_px": 409.02
+  }
+ },
+ {
+  "id": "EVAL-019",
+  "file": "EVAL-019.png",
+  "seed": 1019,
+  "profile": "sparse",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E02",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E05",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E08",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.006,
+     -0.153
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E14",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E15",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.096,
+     0.161
+    ]
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E18",
+    "score": 0,
+    "state": "omitted"
+   }
+  ],
+  "total_score": 13.0,
+  "render": {
+   "theta_deg": 0.49,
+   "unit_px": 396.72
+  }
+ },
+ {
+  "id": "EVAL-020",
+  "file": "EVAL-020.png",
+  "seed": 1020,
+  "profile": "distorted",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E02",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.051,
+     -0.141
+    ]
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E09",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E10",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     0.126,
+     0.056
+    ]
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.005,
+     -0.17
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "rotate",
+    "offset": [
+     -0.039,
+     -0.183
+    ]
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "rotate"
+   },
+   {
+    "element_id": "E15",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.046,
+     0.181
+    ]
+   },
+   {
+    "element_id": "E16",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "rotate"
+   },
+   {
+    "element_id": "E17",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E18",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.133,
+     -0.062
+    ]
+   }
+  ],
+  "total_score": 19.0,
+  "render": {
+   "theta_deg": -8.48,
+   "unit_px": 432.25
+  }
+ },
+ {
+  "id": "EVAL-021",
+  "file": "EVAL-021.png",
+  "seed": 1021,
+  "profile": "distorted",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E02",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E03",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     0.0,
+     0.147
+    ]
+   },
+   {
+    "element_id": "E04",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E05",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.095,
+     0.108
+    ]
+   },
+   {
+    "element_id": "E06",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     -0.03,
+     -0.123
+    ]
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "drop_stroke",
+    "offset": [
+     0.08,
+     0.14
+    ]
+   },
+   {
+    "element_id": "E10",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     -0.119,
+     -0.032
+    ]
+   },
+   {
+    "element_id": "E11",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     -0.15,
+     -0.039
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E14",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     -0.123,
+     0.128
+    ]
+   },
+   {
+    "element_id": "E15",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.126,
+     0.083
+    ]
+   },
+   {
+    "element_id": "E16",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "drop_stroke"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.134,
+     -0.077
+    ]
+   }
+  ],
+  "total_score": 17.0,
+  "render": {
+   "theta_deg": -6.17,
+   "unit_px": 399.01
+  }
+ },
+ {
+  "id": "EVAL-022",
+  "file": "EVAL-022.png",
+  "seed": 1022,
+  "profile": "distorted",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E02",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.181,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "bend"
+   },
+   {
+    "element_id": "E04",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.121,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E05",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "bend",
+    "offset": [
+     0.021,
+     0.137
+    ]
+   },
+   {
+    "element_id": "E06",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.103,
+     -0.144
+    ]
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "flatten"
+   },
+   {
+    "element_id": "E11",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     0.101,
+     -0.091
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E13",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "rotate",
+    "offset": [
+     0.037,
+     0.177
+    ]
+   },
+   {
+    "element_id": "E14",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.008,
+     0.121
+    ]
+   },
+   {
+    "element_id": "E15",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.054,
+     0.167
+    ]
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.128,
+     0.137
+    ]
+   },
+   {
+    "element_id": "E18",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.125,
+     0.018
+    ]
+   }
+  ],
+  "total_score": 20.5,
+  "render": {
+   "theta_deg": 5.39,
+   "unit_px": 446.74
+  }
+ },
+ {
+  "id": "EVAL-023",
+  "file": "EVAL-023.png",
+  "seed": 1023,
+  "profile": "distorted",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "corner"
+   },
+   {
+    "element_id": "E02",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "bend",
+    "offset": [
+     -0.173,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.0,
+     0.11
+    ]
+   },
+   {
+    "element_id": "E04",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.138,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E05",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch_y",
+    "offset": [
+     -0.134,
+     -0.037
+    ]
+   },
+   {
+    "element_id": "E06",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     -0.054,
+     -0.141
+    ]
+   },
+   {
+    "element_id": "E07",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E08",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E09",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "rotate",
+    "offset": [
+     0.162,
+     -0.077
+    ]
+   },
+   {
+    "element_id": "E10",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.024,
+     0.163
+    ]
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E12",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     -0.071,
+     -0.097
+    ]
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.072,
+     0.143
+    ]
+   },
+   {
+    "element_id": "E14",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E15",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E16",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.145,
+     0.007
+    ]
+   },
+   {
+    "element_id": "E17",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E18",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.137,
+     -0.011
+    ]
+   }
+  ],
+  "total_score": 14.5,
+  "render": {
+   "theta_deg": 9.63,
+   "unit_px": 408.34
+  }
+ },
+ {
+  "id": "EVAL-024",
+  "file": "EVAL-024.png",
+  "seed": 1024,
+  "profile": "distorted",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "corner"
+   },
+   {
+    "element_id": "E02",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "bend",
+    "offset": [
+     0.185,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.0,
+     -0.101
+    ]
+   },
+   {
+    "element_id": "E04",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     -0.143,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E05",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch_y"
+   },
+   {
+    "element_id": "E06",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     -0.128,
+     0.066
+    ]
+   },
+   {
+    "element_id": "E07",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.045,
+     0.137
+    ]
+   },
+   {
+    "element_id": "E08",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E09",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E10",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.015,
+     -0.136
+    ]
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.142,
+     -0.047
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     0.001,
+     0.163
+    ]
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.177,
+     -0.007
+    ]
+   },
+   {
+    "element_id": "E14",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "rotate"
+   },
+   {
+    "element_id": "E15",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.048,
+     -0.143
+    ]
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.023,
+     0.138
+    ]
+   },
+   {
+    "element_id": "E18",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "drop_stroke"
+   }
+  ],
+  "total_score": 15.0,
+  "render": {
+   "theta_deg": 1.4,
+   "unit_px": 411.71
+  }
+ },
+ {
+  "id": "EVAL-025",
+  "file": "EVAL-025.png",
+  "seed": 1025,
+  "profile": "distorted",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E02",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.178,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.0,
+     0.145
+    ]
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "partial",
+    "offset": [
+     -0.114,
+     0.065
+    ]
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "rotate",
+    "offset": [
+     -0.152,
+     0.047
+    ]
+   },
+   {
+    "element_id": "E13",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     -0.133,
+     -0.026
+    ]
+   },
+   {
+    "element_id": "E16",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E17",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.074,
+     -0.104
+    ]
+   },
+   {
+    "element_id": "E18",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.184,
+     0.029
+    ]
+   }
+  ],
+  "total_score": 21.5,
+  "render": {
+   "theta_deg": 0.68,
+   "unit_px": 415.54
+  }
+ },
+ {
+  "id": "EVAL-026",
+  "file": "EVAL-026.png",
+  "seed": 1026,
+  "profile": "faint",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "corner"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.0,
+     0.116
+    ]
+   },
+   {
+    "element_id": "E04",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E05",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.177,
+     -0.004
+    ]
+   },
+   {
+    "element_id": "E06",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.057,
+     -0.158
+    ]
+   },
+   {
+    "element_id": "E07",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E10",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.075,
+     0.096
+    ]
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "rotate"
+   },
+   {
+    "element_id": "E15",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "drop_stroke",
+    "offset": [
+     0.117,
+     0.118
+    ]
+   },
+   {
+    "element_id": "E16",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.15,
+     -0.026
+    ]
+   },
+   {
+    "element_id": "E17",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E18",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "drop_stroke"
+   }
+  ],
+  "total_score": 20.5,
+  "render": {
+   "theta_deg": 8.71,
+   "unit_px": 424.87
+  }
+ },
+ {
+  "id": "EVAL-027",
+  "file": "EVAL-027.png",
+  "seed": 1027,
+  "profile": "faint",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.13,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E03",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E08",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "rotate"
+   },
+   {
+    "element_id": "E09",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "drop_stroke"
+   },
+   {
+    "element_id": "E10",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "flatten",
+    "offset": [
+     -0.098,
+     0.093
+    ]
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "stretch",
+    "offset": [
+     -0.091,
+     -0.144
+    ]
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.088,
+     -0.135
+    ]
+   },
+   {
+    "element_id": "E15",
+    "score": 0,
+    "state": "omitted"
+   },
+   {
+    "element_id": "E16",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "rotate",
+    "offset": [
+     -0.091,
+     0.116
+    ]
+   },
+   {
+    "element_id": "E17",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 20.5,
+  "render": {
+   "theta_deg": -5.09,
+   "unit_px": 437.85
+  }
+ },
+ {
+  "id": "EVAL-028",
+  "file": "EVAL-028.png",
+  "seed": 1028,
+  "profile": "faint",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "corner"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "stretch"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.173,
+     -0.006
+    ]
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.009,
+     -0.167
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "rotate",
+    "offset": [
+     0.104,
+     -0.094
+    ]
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "drop_stroke",
+    "offset": [
+     0.183,
+     -0.001
+    ]
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 28.0,
+  "render": {
+   "theta_deg": -1.86,
+   "unit_px": 391.13
+  }
+ },
+ {
+  "id": "EVAL-029",
+  "file": "EVAL-029.png",
+  "seed": 1029,
+  "profile": "faint",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 0.5,
+    "state": "distorted+misplaced",
+    "distortion": "bend",
+    "offset": [
+     -0.168,
+     0.0
+    ]
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E08",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "partial"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.135,
+     -0.068
+    ]
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E18",
+    "score": 2,
+    "state": "accurate"
+   }
+  ],
+  "total_score": 31.5,
+  "render": {
+   "theta_deg": 9.63,
+   "unit_px": 433.86
+  }
+ },
+ {
+  "id": "EVAL-030",
+  "file": "EVAL-030.png",
+  "seed": 1030,
+  "profile": "faint",
+  "synthetic": true,
+  "per_element": [
+   {
+    "element_id": "E01",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E02",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E03",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E04",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E05",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E06",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E07",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     0.164,
+     0.026
+    ]
+   },
+   {
+    "element_id": "E08",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E09",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E10",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E11",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E12",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E13",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E14",
+    "score": 1,
+    "state": "distorted",
+    "distortion": "drop_stroke"
+   },
+   {
+    "element_id": "E15",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E16",
+    "score": 2,
+    "state": "accurate"
+   },
+   {
+    "element_id": "E17",
+    "score": 1,
+    "state": "misplaced",
+    "offset": [
+     -0.031,
+     0.156
+    ]
+   },
+   {
+    "element_id": "E18",
+    "score": 0,
+    "state": "omitted"
+   }
+  ],
+  "total_score": 31.0,
+  "render": {
+   "theta_deg": -2.68,
+   "unit_px": 430.75
+  }
+ }
+]

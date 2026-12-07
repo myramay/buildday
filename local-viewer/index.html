@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constellate · Scoring bench</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --ink: #0f1b3d;
+    --muted: #4b5673;
+    --faint: #7c869f;
+    --line: #e4e8f0;
+    --navy: #0f1b3d;
+    --accent: #4f46e5;
+    --accent-2: #0d9488;
+    --accent-soft: #eef2ff;
+    --s2: #1f8a3b;  --s2-bg: #e8f5ec;
+    --s1: #b98200;  --s1-bg: #fdf4dc;
+    --s05: #d35a12; --s05-bg: #fdebdf;
+    --s0: #c62828;  --s0-bg: #fbe5e5;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(15,27,61,.04), 0 8px 24px -12px rgba(15,27,61,.10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+  button { font: inherit; color: inherit; }
+
+  header { display: flex; align-items: center; gap: 14px; padding: 14px 28px;
+    background: rgba(255,255,255,.86); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 16px; letter-spacing: -.02em; }
+  .brand small { font-weight: 450; color: var(--muted); font-size: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 550; background: var(--accent-soft); color: #3730a3; border: 1px solid #e0e7ff; }
+  .status { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+  .dot.ok { background: var(--s2); box-shadow: 0 0 0 3px var(--s2-bg); }
+  .dot.bad { background: var(--s0); box-shadow: 0 0 0 3px var(--s0-bg); }
+
+  .layout { display: grid; grid-template-columns: 300px 1fr; gap: 22px; padding: 22px 28px 40px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+  /* Sidebar */
+  aside { position: sticky; top: 76px; max-height: calc(100vh - 98px); display: flex; flex-direction: column; overflow: hidden; }
+  .drop { margin: 14px; padding: 16px; border: 1.5px dashed #cbd2e1; border-radius: 10px; text-align: center;
+    color: var(--muted); cursor: pointer; transition: .15s; font-size: 13px; }
+  .drop strong { display: block; color: var(--ink); font-size: 14px; margin-bottom: 2px; }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .tabs { display: flex; gap: 4px; margin: 0 14px; padding: 4px; background: var(--bg); border-radius: 10px; }
+  .tab { flex: 1; border: 0; background: transparent; padding: 7px 8px; border-radius: 7px; cursor: pointer;
+    font-size: 13px; color: var(--muted); font-weight: 550; }
+  .tab.active { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(15,27,61,.10), 0 0 0 1px rgba(15,27,61,.04); }
+  .tabnote { margin: 10px 16px 4px; font-size: 12px; color: var(--faint); }
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; gap: 10px;
+    padding: 8px 14px 16px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
+  .thumb { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 0; cursor: pointer;
+    overflow: hidden; text-align: left; transition: .12s; }
+  .thumb:hover { border-color: #c7cfe2; transform: translateY(-1px); }
+  .thumb.active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; background: #fafafa; }
+  .thumb div { padding: 6px 8px; font-size: 11.5px; display: flex; justify-content: space-between; gap: 4px; }
+  .thumb b { font-weight: 600; }
+  .thumb span { color: var(--faint); }
+
+  /* Main */
+  main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .summary { display: grid; grid-template-columns: auto 1fr; gap: 28px; padding: 22px 26px; align-items: center; }
+  .total { display: flex; align-items: baseline; gap: 6px; }
+  .total .big { font-size: 52px; font-weight: 700; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .total .of { font-size: 20px; color: var(--faint); font-weight: 500; }
+  .label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--faint); font-weight: 600; }
+  .metrics { display: flex; flex-wrap: wrap; gap: 26px; }
+  .metric .v { font-size: 20px; font-weight: 650; margin-top: 2px; }
+  .metric .v small { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .flags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; grid-column: 1 / -1; }
+  .flag { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--s1-bg); color: #7a5600; font-weight: 550; }
+  .flag.none { background: var(--s2-bg); color: var(--s2); }
+  .verdict { grid-column: 1 / -1; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+
+  .work { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr); gap: 22px; align-items: start; }
+  .figure { padding: 16px; }
+  .figbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .figbar h2, .parts h2 { font-size: 15px; margin: 0; font-weight: 650; }
+  .seg { display: flex; padding: 3px; background: var(--bg); border-radius: 9px; }
+  .seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; cursor: pointer; font-size: 12.5px; color: var(--muted); font-weight: 550; }
+  .seg button.active { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(15,27,61,.10), 0 0 0 1px rgba(15,27,61,.04); }
+  .stage { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #fff;
+    min-height: 300px; display: flex; justify-content: center; }
+  .imgwrap { position: relative; display: inline-block; max-width: 100%; }
+  .stage img { display: block; max-width: 100%; max-height: calc(100vh - 210px); width: auto; height: auto; }
+  /* the highlighted element: everything else is dimmed, the box pulses, a tag names it */
+  .hl { position: absolute; border: 3px solid var(--accent); border-radius: 6px; pointer-events: none; display: none;
+    box-shadow: 0 0 0 9999px rgba(30,41,59,.38), 0 0 0 3px #fff, 0 0 18px 4px rgba(74,91,212,.55);
+    animation: pulse 1.4s ease-in-out infinite; transition: left .15s, top .15s, width .15s, height .15s; }
+  .hl b { position: absolute; left: -3px; bottom: calc(100% + 6px); white-space: nowrap; background: var(--accent);
+    color: #fff; font-size: 12px; font-weight: 650; padding: 3px 8px; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .hl.below b { bottom: auto; top: calc(100% + 6px); }
+  @keyframes pulse { 50% { border-color: #fff; outline: 3px solid var(--accent); } }
+  @media (min-width: 1151px) { .figure { position: sticky; top: 76px; } }
+  .zoom { position: absolute; right: 10px; bottom: 10px; width: 210px; background: #fff; border-radius: 10px; display: none;
+    box-shadow: 0 6px 24px rgba(15,27,61,.28), 0 0 0 1px rgba(15,27,61,.08); overflow: hidden; pointer-events: none; }
+  .zoom.on { display: block; }
+  .zoom canvas { display: block; width: 210px; height: 210px; }
+  .zoom div { font-size: 11px; font-weight: 600; color: var(--muted); padding: 5px 9px; border-top: 1px solid var(--line); }
+  .loading { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(255,255,255,.82); font-weight: 550; color: var(--navy); }
+  .loading.on { display: flex; }
+  .spin { width: 20px; height: 20px; border: 2.5px solid #e0e7ff; border-top-color: var(--accent); border-radius: 50%; animation: s .8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+
+  .parts { padding: 16px 0 6px; }
+  .parts h2 { padding: 0 18px; }
+  .parts .sub { padding: 2px 18px 10px; color: var(--faint); font-size: 12.5px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--faint);
+    font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { padding-left: 18px; }
+  td { padding: 9px 10px; border-bottom: 1px solid #f1f4f9; vertical-align: top; }
+  tr.row { cursor: pointer; transition: background .1s; }
+  tr.row:hover, tr.row.on { background: var(--accent-soft); }
+  tr.miss td:first-child { box-shadow: inset 3px 0 0 var(--s05); }
+  .pname b { font-weight: 600; font-size: 13px; }
+  .pname .id { color: var(--faint); font-size: 11.5px; font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .pname .note { color: var(--muted); font-size: 12px; margin-top: 1px; }
+  .pill { display: inline-block; min-width: 34px; text-align: center; padding: 2px 8px; border-radius: 999px;
+    font-weight: 650; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .p2 { background: var(--s2-bg); color: var(--s2); }
+  .p1 { background: var(--s1-bg); color: var(--s1); }
+  .p05 { background: var(--s05-bg); color: var(--s05); }
+  .p0 { background: var(--s0-bg); color: var(--s0); }
+  .rulesaid { font-size: 10.5px; color: var(--faint); margin-top: 3px; white-space: nowrap; }
+  .conf { width: 70px; }
+  .bar { height: 6px; border-radius: 3px; background: #eef1f6; overflow: hidden; margin-top: 7px; }
+  .bar i { display: block; height: 100%; border-radius: 3px; }
+  .conf span { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .empty { padding: 60px 30px; text-align: center; color: var(--muted); }
+  .error { padding: 14px 18px; border-radius: 12px; background: var(--s0-bg); color: #8f1d1d; display: none; }
+  .error.on { display: block; }
+  footer { color: var(--faint); font-size: 12px; text-align: center; padding: 0 0 26px; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; } }
+  @media (max-width: 1150px) { .work { grid-template-columns: 1fr; } }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } aside { position: static; max-height: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <path d="M4 18 L10 7 L17 12 L22 4" fill="none" stroke="#c5cbe0" stroke-width="1.5"/>
+      <path d="M10 7 L13 21" fill="none" stroke="#c5cbe0" stroke-width="1.5"/>
+      <circle cx="4" cy="18" r="2.4" fill="#4a5bd4"/><circle cx="10" cy="7" r="2.4" fill="#28345a"/>
+      <circle cx="17" cy="12" r="2.4" fill="#4a5bd4"/><circle cx="22" cy="4" r="2.4" fill="#28345a"/>
+      <circle cx="13" cy="21" r="2.4" fill="#4a5bd4"/>
+    </svg>
+    Constellate <small>Scoring bench</small>
+  </div>
+  <span class="chip">Synthetic data · draft scores for clinician review</span>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusText">Checking scoring service…</span></div>
+</header>
+
+<div class="layout">
+  <aside class="card">
+    <label class="drop" id="drop">
+      <strong>Score your own drawing</strong>
+      Drop a PNG or JPEG of the CCF-1 figure, or click to choose
+      <input type="file" id="file" accept="image/png,image/jpeg" hidden>
+    </label>
+    <div class="tabs">
+      <button class="tab active" data-set="eval">Test set <span id="nEval"></span></button>
+      <button class="tab" data-set="seed">Demo cases <span id="nSeed"></span></button>
+    </div>
+    <div class="tabnote" id="tabnote"></div>
+    <div class="gallery" id="gallery"></div>
+  </aside>
+
+  <main>
+    <div class="error" id="error"></div>
+    <section class="card summary" id="summary">
+      <div class="empty" style="grid-column:1/-1">Pick a drawing on the left to score it.</div>
+    </section>
+    <div class="work">
+      <section class="card figure">
+        <div class="figbar">
+          <h2 id="figTitle">Drawing</h2>
+          <div class="seg" id="viewSeg">
+            <button class="active" data-view="marked">Marked up</button>
+            <button data-view="original">Original</button>
+          </div>
+        </div>
+        <div class="stage" id="stage">
+          <div class="imgwrap">
+            <img id="figImg" alt="">
+            <div class="hl" id="hl"><b id="hlTag"></b></div>
+          </div>
+          <div class="zoom" id="zoom"><canvas id="zoomCanvas" width="420" height="420"></canvas><div>Close-up</div></div>
+          <div class="loading" id="loading"><div class="spin"></div>Scoring…</div>
+        </div>
+      </section>
+      <section class="card parts">
+        <h2>Element breakdown</h2>
+        <div class="sub" id="partsSub">Hover or click a row to find it on the drawing.</div>
+        <table>
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</div>
+<footer>Constellate Complex Figure (CCF-1) is an original figure; all drawings are synthetic. Not a clinical determination.</footer>
+
+<script>
+const BANNER = 34, LEGEND = 230; // engine.py _annotate: banner above, legend to the right (px)
+const $ = (id) => document.getElementById(id);
+const state = { samples: [], set: "eval", active: null, result: null, original: null, truth: null, view: "marked", req: 0 };
+
+const fmt = (n) => (Math.round(n * 10) / 10).toString();
+const pillClass = (s) => s >= 2 ? "p2" : s >= 1 ? "p1" : s >= 0.5 ? "p05" : "p0";
+const pill = (s) => `<span class="pill ${pillClass(s)}">${fmt(s)}</span>`;
+const confColor = (c) => c >= 0.8 ? "var(--s2)" : c >= 0.6 ? "var(--s1)" : "var(--s05)";
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const FLAG_TEXT = {
+  ELEMENT_LOW_CONFIDENCE: "Some elements low confidence", LOW_CONTRAST: "Low contrast",
+  PARTIAL_FIGURE: "Partial figure", ROTATED_PAGE: "Page rotated, straightened",
+  LOW_RESOLUTION: "Low resolution", NO_FIGURE_FOUND: "No figure found",
+};
+const PROFILE_NOTE = {
+  eval: "30 drawings the engine was never tuned on, each with an answer key.",
+  seed: "The 8 synthetic cases loaded into the Jira demo.",
+};
+
+async function health() {
+  try {
+    const r = await fetch("/api/health");
+    const j = await r.json();
+    if (!r.ok) throw new Error(j?.error?.message || r.status);
+    $("dot").className = "dot ok";
+    $("statusText").textContent = `Scoring service live · rubric ${j.rubric_version}`;
+  } catch (e) {
+    $("dot").className = "dot bad";
+    $("statusText").textContent = "Scoring service not reachable on :8080";
+  }
+}
+
+async function loadSamples() {
+  state.samples = await (await fetch("/api/samples")).json();
+  $("nEval").textContent = `(${state.samples.filter((s) => s.set === "eval").length})`;
+  $("nSeed").textContent = `(${state.samples.filter((s) => s.set === "seed").length})`;
+  renderGallery();
+  const first = state.samples.find((s) => s.set === "eval" && s.profile === "distorted") || state.samples[0];
+  if (first) pickSample(first);
+}
+
+function renderGallery() {
+  $("tabnote").textContent = PROFILE_NOTE[state.set];
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.set === state.set));
+  $("gallery").innerHTML = state.samples.filter((s) => s.set === state.set).map((s) => `
+    <button class="thumb ${state.active === s ? "active" : ""}" data-key="${s.set}/${s.file}">
+      <img loading="lazy" src="/samples/${s.set}/${s.file}" alt="${esc(s.id)}">
+      <div><b>${esc(s.id)}</b><span>${esc(s.profile)}</span></div>
+    </button>`).join("");
+  $("gallery").querySelectorAll(".thumb").forEach((b) => b.addEventListener("click", () => {
+    pickSample(state.samples.find((s) => `${s.set}/${s.file}` === b.dataset.key));
+  }));
+}
+
+async function pickSample(s) {
+  state.active = s;
+  renderGallery();
+  $("gallery").querySelector(".thumb.active")?.scrollIntoView({ block: "nearest" });
+  const blob = await (await fetch(`/samples/${s.set}/${s.file}`)).blob();
+  score(blob, s.id, s.truth, s.profile);
+}
+
+function blobToBase64(blob) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).split(",")[1]);
+    fr.onerror = rej;
+    fr.readAsDataURL(blob);
+  });
+}
+
+async function score(blob, title, truth, profile) {
+  const req = ++state.req;
+  $("error").classList.remove("on");
+  $("loading").classList.add("on");
+  $("figTitle").textContent = title + (profile ? ` · ${profile}` : "");
+  if (state.original) URL.revokeObjectURL(state.original);
+  state.original = URL.createObjectURL(blob);
+  const origWidth = await new Promise((res) => {
+    const im = new Image(); im.onload = () => res(im.naturalWidth); im.onerror = () => res(0); im.src = state.original;
+  });
+  if (req !== state.req) return;
+  state.origWidth = origWidth;
+  state.pinned = null;
+  if (!state.result) { $("figImg").src = state.original; }
+  try {
+    const r = await fetch("/api/score", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_base64: await blobToBase64(blob), case_ref: title }),
+    });
+    const j = await r.json();
+    if (req !== state.req) return;
+    if (!r.ok) throw new Error(j?.error?.message || `Scoring failed (${r.status})`);
+    state.result = j; state.truth = truth && Object.keys(truth).length ? truth : null;
+    render();
+  } catch (e) {
+    if (req !== state.req) return;
+    $("error").textContent = e.message;
+    $("error").classList.add("on");
+  } finally {
+    if (req === state.req) $("loading").classList.remove("on");
+  }
+}
+
+function render() {
+  const r = state.result, t = state.truth;
+  const els = r.per_element || [];
+  const truthTotal = t ? Object.values(t).reduce((a, b) => a + b, 0) : null;
+  const matches = t ? els.filter((e) => t[e.element_id] === e.score).length : null;
+  const within = t ? els.filter((e) => Math.abs(steps(t[e.element_id]) - steps(e.score)) <= 1).length : null;
+  const flags = r.flags || [];
+  const avgConf = els.length ? els.reduce((a, e) => a + e.confidence, 0) / els.length : 0;
+  const low = els.filter((e) => e.confidence < 0.6).length;
+
+  let verdict;
+  if (t) {
+    const diff = r.total_score - truthTotal;
+    verdict = matches === els.length
+      ? `The draft matches the answer key on all ${els.length} elements.`
+      : `The draft agrees with the answer key on ${matches} of ${els.length} elements (${within} within one step). ` +
+        `Its total is ${diff === 0 ? "exactly right" : `${fmt(Math.abs(diff))} point${Math.abs(diff) === 1 ? "" : "s"} ${diff > 0 ? "higher" : "lower"}`}. ` +
+        `Rows marked in orange are where a clinician would change the score.`;
+  } else {
+    verdict = low ? `${low} element${low === 1 ? "" : "s"} below 60% confidence: those are the ones a clinician should check first.`
+                  : "Every element scored with at least 60% confidence.";
+  }
+
+  $("summary").innerHTML = `
+    <div>
+      <div class="label">Draft total</div>
+      <div class="total"><span class="big">${fmt(r.total_score)}</span><span class="of">/ ${r.max_total}</span></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="label">Confidence</div><div class="v">${Math.round(r.overall_confidence * 100)}%</div></div>
+      ${t ? `<div class="metric"><div class="label">Answer key</div><div class="v">${fmt(truthTotal)} <small>/ ${r.max_total}</small></div></div>
+             <div class="metric"><div class="label">Elements matching</div><div class="v">${matches} <small>/ ${els.length}</small></div></div>` : ""}
+      <div class="metric"><div class="label">Scored in</div><div class="v">${(r.processing_ms / 1000).toFixed(1)} <small>s</small></div></div>
+    </div>
+    <div class="flags">${flags.length ? flags.map((f) => `<span class="flag" title="${esc(f.message || "")}">${esc(FLAG_TEXT[f.code || f] || f.code || f)}</span>`).join("")
+                                      : `<span class="flag none">No quality flags</span>`}</div>
+    <div class="verdict">${verdict}</div>`;
+
+  $("thead").innerHTML = `<tr><th>Element</th><th>Draft</th>${t ? "<th>Key</th>" : ""}<th>Confidence</th></tr>`;
+  $("tbody").innerHTML = els.map((e, i) => {
+    const miss = t && t[e.element_id] !== e.score;
+    return `<tr class="row ${miss ? "miss" : ""}" data-i="${i}">
+      <td class="pname"><div><span class="id">${esc(e.element_id)}</span><b>${esc(e.name)}</b></div><div class="note">${esc(e.note)}</div></td>
+      <td>${pill(e.score)}${typeof e.rule_score === "number" && e.rule_score !== e.score
+        ? `<div class="rulesaid" title="The learned layer changed the rule-based score">rules: ${fmt(e.rule_score)}</div>` : ""}</td>
+      ${t ? `<td>${t[e.element_id] !== undefined ? pill(t[e.element_id]) : "–"}</td>` : ""}
+      <td class="conf"><span>${Math.round(e.confidence * 100)}%</span><div class="bar"><i style="width:${e.confidence * 100}%;background:${confColor(e.confidence)}"></i></div></td>
+    </tr>`;
+  }).join("");
+  $("partsSub").textContent = t ? "Hover or click a row to find it on the drawing. Orange edge = draft differs from the key."
+                                : "Hover or click a row to find it on the drawing.";
+  $("tbody").querySelectorAll("tr").forEach((tr) => {
+    const el = els[+tr.dataset.i];
+    tr.addEventListener("mouseenter", () => highlight(el));
+    tr.addEventListener("mouseleave", () => highlight(state.pinned));
+    tr.addEventListener("click", () => {
+      state.pinned = state.pinned === el ? null : el;
+      $("tbody").querySelectorAll("tr").forEach((r) => r.classList.toggle("on", els[+r.dataset.i] === state.pinned));
+      highlight(state.pinned, true);
+    });
+  });
+  const pin = (location.hash.match(/pin=(E\d\d)/) || [])[1];
+  if (pin) { state.pinned = els.find((e) => e.element_id === pin) || null; }
+  showView();
+  $("figImg").onload = () => highlight(state.pinned);
+  if ($("figImg").complete) highlight(state.pinned);
+}
+
+const steps = (s) => ({ 0: 0, 0.5: 1, 1: 2, 2: 3 })[s] ?? s;
+
+function showView() {
+  const marked = state.view === "marked" && state.result?.annotated_image;
+  const src = marked
+    ? (state.result.annotated_image.startsWith("data:") ? state.result.annotated_image : "data:image/png;base64," + state.result.annotated_image)
+    : state.original;
+  if (src) $("figImg").src = src;
+  document.querySelectorAll("#viewSeg button").forEach((b) => b.classList.toggle("active", b.dataset.view === state.view));
+}
+
+function highlight(e, reveal = false) {
+  const hl = $("hl"), img = $("figImg");
+  $("zoom").classList.remove("on");
+  if (!e || !e.bbox || !img.naturalWidth) { hl.style.display = "none"; return; }
+  // bbox is in the uploaded image's pixels. The marked-up image is that image scaled by
+  // f = min(1, 900 / max side), with a banner above and a legend to the right.
+  const marked = state.view === "marked" && state.result?.annotated_image;
+  const f = !marked ? 1 : state.origWidth ? (img.naturalWidth - LEGEND) / state.origWidth : 1;
+  const top0 = marked ? BANNER : 0;
+  const k = img.clientWidth / img.naturalWidth;
+  const [x, y, w, h] = e.bbox.map((v) => v * f), pad = 6;
+  if (w <= 0 || h <= 0) { hl.style.display = "none"; return; }
+  const top = (y + top0 - pad) * k;
+  $("hlTag").textContent = `${e.element_id} · ${e.name} · ${fmt(e.score)}`;
+  hl.classList.toggle("below", top < 34);
+  Object.assign(hl.style, { display: "block", left: `${(x - pad) * k}px`, top: `${top}px`,
+    width: `${(w + pad * 2) * k}px`, height: `${(h + pad * 2) * k}px` });
+  drawZoom(img, x, y + top0, w, h);
+  if (reveal) {
+    const r = $("stage").getBoundingClientRect();
+    if (r.top < 60 || r.bottom > window.innerHeight) $("stage").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+window.addEventListener("resize", () => highlight(state.pinned));
+
+// Magnified close-up of the element (in the image's own pixels), with its box drawn in.
+function drawZoom(img, x, y, w, h) {
+  const c = $("zoomCanvas"), ctx = c.getContext("2d");
+  const side = Math.max(w, h) * 1.7 + 24;           // keep some context around the element
+  const cx = x + w / 2, cy = y + h / 2;
+  const sx = cx - side / 2, sy = cy - side / 2, s = c.width / side;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, sx, sy, side, side, 0, 0, c.width, c.height);
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#4a5bd4";
+  ctx.lineWidth = 4;
+  ctx.strokeRect((x - sx) * s - 4, (y - sy) * s - 4, w * s + 8, h * s + 8);
+  $("zoom").classList.add("on");
+}
+
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => { state.set = t.dataset.set; renderGallery(); }));
+document.querySelectorAll("#viewSeg button").forEach((b) => b.addEventListener("click", () => { state.view = b.dataset.view; showView(); }));
+
+const drop = $("drop");
+$("file").addEventListener("change", (ev) => { const f = ev.target.files[0]; if (f) useFile(f); ev.target.value = ""; });
+["dragenter", "dragover"].forEach((n) => drop.addEventListener(n, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((n) => drop.addEventListener(n, () => drop.classList.remove("over")));
+drop.addEventListener("drop", (ev) => { ev.preventDefault(); const f = ev.dataTransfer.files[0]; if (f) useFile(f); });
+function useFile(f) { state.active = null; renderGallery(); score(f, f.name, null, ""); }
+
+health();
+loadSamples();
+</script>
+</body>
+</html>

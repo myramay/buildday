@@ -1,0 +1,59 @@
+# Deploys the Forge app to the `development` environment (Myra's demo site, one-atlas-lorb)
+# whenever forge-app/ changes on the codegeist-forge branch.
+#
+# Repo secrets needed (Settings → Secrets and variables → Actions):
+#   FORGE_EMAIL      email of an Atlassian account that can deploy this app
+#   FORGE_API_TOKEN  API token for that account (id.atlassian.com/manage-profile/security/api-tokens)
+#
+# It never deploys to production (the judges' install link) and never auto-approves a
+# major version upgrade: if a change needs admin re-consent, lint stops the deploy and
+# the lead deploys it by hand with `forge deploy --approve ...` + `forge install --upgrade`.
+name: Deploy Forge app (development)
+
+on:
+  push:
+    branches: [codegeist-forge]
+    paths:
+      - "forge-app/**"
+      - ".github/workflows/deploy-forge-development.yml"
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits instead of cancelling a half-finished deploy.
+concurrency:
+  group: forge-deploy-development
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: forge-app
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+      REMOTE_BASE_URL: https://constellate-scoring.fly.dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24   # Forge supports Node 22/24 only
+          cache: npm
+          cache-dependency-path: forge-app/package-lock.json
+
+      - name: Install app dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Install Forge CLI
+        run: npm install -g @forge/cli@latest
+
+      - name: Lint
+        run: forge lint
+
+      - name: Deploy to development
+        run: forge deploy --non-interactive -e development

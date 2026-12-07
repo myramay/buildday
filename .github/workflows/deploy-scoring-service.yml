@@ -1,0 +1,38 @@
+# Deploys the scoring service to Fly (constellate-scoring.fly.dev) whenever scoring-service/
+# changes on the codegeist-forge branch. Jira scores drawings through this service, so
+# scoring changes only reach Jira once it is redeployed.
+#
+# Repo secret needed (Settings → Secrets and variables → Actions):
+#   FLY_API_TOKEN  a deploy token for the constellate-scoring app (`fly tokens create deploy -a constellate-scoring`)
+#
+# The image builds on Fly's remote builder, so nothing is built locally.
+name: Deploy scoring service (Fly)
+
+on:
+  push:
+    branches: [codegeist-forge]
+    paths:
+      - "scoring-service/**"
+      - ".github/workflows/deploy-scoring-service.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: fly-deploy-scoring
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: scoring-service
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly
+        run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
