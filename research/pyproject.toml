@@ -1,0 +1,25 @@
+[project]
+name = "constellate-research"
+version = "0.1.0"
+description = "Research-use-only multimodal marker pipeline (EEG, behavior, questionnaires). Not a diagnostic device."
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "mne==1.13.*",
+  "mne-bids==0.21.*",
+  "specparam==2.0.0rc7",
+  "numpy>=2",
+  "scipy>=1.13",
+  "pandas>=2.2",
+  "scikit-learn==1.9.*",
+  "matplotlib>=3.9",
+  "jinja2>=3.1",
+  "pyarrow>=17",
+]
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["constellate_research*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

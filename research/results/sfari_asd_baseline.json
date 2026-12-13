@@ -1,0 +1,312 @@
+{
+  "dataset": "OpenNeuro ds006780 (SFARI_EEG, CC0)",
+  "task": "dataset ASD group vs TD group",
+  "n_complete_case": {
+    "ASD": 51,
+    "TD": 37
+  },
+  "site_effects": "not estimable: single site",
+  "cv": "StratifiedGroupKFold by subject, 5 folds x 20 repeats, nested C",
+  "performance": [
+    {
+      "model": "Demographics only",
+      "n": 88,
+      "auroc": 0.6354001059883413,
+      "auroc_lo": 0.5142669672715312,
+      "auroc_hi": 0.7467718278253773,
+      "balanced_accuracy": 0.6255961844197138,
+      "balanced_accuracy_lo": 0.524890639302404,
+      "balanced_accuracy_hi": 0.7233058426073131,
+      "brier": 0.2416296387647314,
+      "brier_lo": 0.23433987604713896,
+      "brier_hi": 0.24959662554884166,
+      "permutation p": NaN
+    },
+    {
+      "model": "Questionnaire (SRS-2)",
+      "n": 88,
+      "auroc": 0.9772125066242714,
+      "auroc_lo": 0.9481914387376572,
+      "auroc_hi": 0.9957611915320893,
+      "balanced_accuracy": 0.9043455219925809,
+      "balanced_accuracy_lo": 0.8387389735364875,
+      "balanced_accuracy_hi": 0.9607843137254901,
+      "brier": 0.08489334963954118,
+      "brier_lo": 0.061514307721656884,
+      "brier_hi": 0.11025043660068348,
+      "permutation p": NaN
+    },
+    {
+      "model": "EEG only",
+      "n": 88,
+      "auroc": 0.5686274509803921,
+      "auroc_lo": 0.4462733922295051,
+      "auroc_hi": 0.6830083391590932,
+      "balanced_accuracy": 0.6073131955484896,
+      "balanced_accuracy_lo": 0.5022297580891331,
+      "balanced_accuracy_hi": 0.7107884097035039,
+      "brier": 0.27739078532063444,
+      "brier_lo": 0.2275377631772652,
+      "brier_hi": 0.3297265630323592,
+      "permutation p": 0.16831683168316833
+    },
+    {
+      "model": "Behavior only",
+      "n": 88,
+      "auroc": 0.6629570747217806,
+      "auroc_lo": 0.5318007621718559,
+      "auroc_hi": 0.7764794341574701,
+      "balanced_accuracy": 0.6735559088500265,
+      "balanced_accuracy_lo": 0.5674618638442693,
+      "balanced_accuracy_hi": 0.7692108964167788,
+      "brier": 0.23331210337171102,
+      "brier_lo": 0.19899399880623714,
+      "brier_hi": 0.27330618770286785,
+      "permutation p": 0.0297029702970297
+    },
+    {
+      "model": "Questionnaire + EEG",
+      "n": 88,
+      "auroc": 0.9236883942766296,
+      "auroc_lo": 0.8513659517861197,
+      "auroc_hi": 0.9782836653925514,
+      "balanced_accuracy": 0.8736089030206677,
+      "balanced_accuracy_lo": 0.8,
+      "balanced_accuracy_hi": 0.9395833333333333,
+      "brier": 0.09996693464260384,
+      "brier_lo": 0.0602059706747755,
+      "brier_hi": 0.14630785695655035,
+      "permutation p": NaN
+    },
+    {
+      "model": "Questionnaire + Behavior",
+      "n": 88,
+      "auroc": 0.9644939056703762,
+      "auroc_lo": 0.923202614379085,
+      "auroc_hi": 0.9929948848483809,
+      "balanced_accuracy": 0.9141494435612083,
+      "balanced_accuracy_lo": 0.8525538858530661,
+      "balanced_accuracy_hi": 0.9666666666666667,
+      "brier": 0.0703249716198211,
+      "brier_lo": 0.041345276123595794,
+      "brier_hi": 0.10473226622510859,
+      "permutation p": NaN
+    },
+    {
+      "model": "Questionnaire + EEG + Behavior",
+      "n": 88,
+      "auroc": 0.9364069952305246,
+      "auroc_lo": 0.874464449241235,
+      "auroc_hi": 0.9847368421052632,
+      "balanced_accuracy": 0.8600953895071541,
+      "balanced_accuracy_lo": 0.781245147515528,
+      "balanced_accuracy_hi": 0.9273684210526316,
+      "brier": 0.0954109299854261,
+      "brier_lo": 0.0569908079099335,
+      "brier_hi": 0.14034070602852305,
+      "permutation p": NaN
+    },
+    {
+      "model": "EEG + Behavior (objective only)",
+      "n": 88,
+      "auroc": 0.5649178590355061,
+      "auroc_lo": 0.4391609257324453,
+      "auroc_hi": 0.675236330509768,
+      "balanced_accuracy": 0.5140434552199258,
+      "balanced_accuracy_lo": 0.4041666666666667,
+      "balanced_accuracy_hi": 0.614924997070198,
+      "brier": 0.2783398695735866,
+      "brier_lo": 0.2329937057877584,
+      "brier_hi": 0.32946332831502373,
+      "permutation p": 0.31683168316831684
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison": "Questionnaire + EEG vs Questionnaire (SRS-2)",
+      "delta_auroc": -0.05352411234764176,
+      "lo": -0.11646229895747472,
+      "hi": -0.005254127966976437,
+      "p_not_better": 0.9865
+    },
+    {
+      "comparison": "Questionnaire + Behavior vs Questionnaire (SRS-2)",
+      "delta_auroc": -0.01271860095389521,
+      "lo": -0.03989934299191386,
+      "hi": 0.008490415451366284,
+      "p_not_better": 0.866
+    },
+    {
+      "comparison": "Questionnaire + EEG + Behavior vs Questionnaire (SRS-2)",
+      "delta_auroc": -0.040805511393746774,
+      "lo": -0.09150009609840475,
+      "hi": -0.0010414647932815973,
+      "p_not_better": 0.978
+    },
+    {
+      "comparison": "EEG only vs Demographics only",
+      "delta_auroc": -0.06677265500794916,
+      "lo": -0.19100964604591833,
+      "hi": 0.060345288093132984,
+      "p_not_better": 0.848
+    },
+    {
+      "comparison": "Behavior only vs Demographics only",
+      "delta_auroc": 0.02755696873343927,
+      "lo": -0.08927005575293072,
+      "hi": 0.14770935432492036,
+      "p_not_better": 0.3325
+    },
+    {
+      "comparison": "EEG + Behavior (objective only) vs Demographics only",
+      "delta_auroc": -0.07048224695283523,
+      "lo": -0.19859239286741437,
+      "hi": 0.06501549586776863,
+      "p_not_better": 0.8495
+    }
+  ],
+  "modality_contribution_fused": {
+    "EEG": {
+      "total mean |contribution|": 13.547156904613178,
+      "n features": 60,
+      "per-feature mean |contribution|": 0.22578594841021968
+    },
+    "Questionnaire": {
+      "total mean |contribution|": 3.6524847960025655,
+      "n features": 1,
+      "per-feature mean |contribution|": 3.6524847960025655
+    },
+    "Behavior": {
+      "total mean |contribution|": 3.5007285097243757,
+      "n features": 11,
+      "per-feature mean |contribution|": 0.31824804633857967
+    },
+    "Demographics": {
+      "total mean |contribution|": 1.0858113083165428,
+      "n features": 2,
+      "per-feature mean |contribution|": 0.5429056541582715
+    }
+  },
+  "top_single_feature_markers": [
+    {
+      "feature": "q_srs2_total_t",
+      "modality": "Questionnaire",
+      "meaning": "SRS-2 total T-score (parent-reported social responsiveness)",
+      "cohen_d (ASD\u2212TD)": 2.522464262834134,
+      "p": 4.872668746183696e-14,
+      "q (FDR)": 3.508321497252261e-12
+    },
+    {
+      "feature": "beh_false_alarm_rate",
+      "modality": "Behavior",
+      "meaning": "Button presses not linked to any stimulus, per stimulus",
+      "cohen_d (ASD\u2212TD)": 0.5299709118044267,
+      "p": 0.05880171199601075,
+      "q (FDR)": 0.5933159963607592
+    },
+    {
+      "feature": "eeg_temporal_rel_delta",
+      "modality": "EEG",
+      "meaning": "Resting EEG over temporal scalp: share of power in the delta band (1-4 Hz)",
+      "cohen_d (ASD\u2212TD)": 0.5143367596329218,
+      "p": 0.0183548690045455,
+      "q (FDR)": 0.47172316365378564
+    },
+    {
+      "feature": "eeg_central_rel_delta",
+      "modality": "EEG",
+      "meaning": "Resting EEG over central scalp: share of power in the delta band (1-4 Hz)",
+      "cohen_d (ASD\u2212TD)": 0.511004521323948,
+      "p": 0.024544847991492546,
+      "q (FDR)": 0.47172316365378564
+    },
+    {
+      "feature": "beh_anticipation_rate",
+      "modality": "Behavior",
+      "meaning": "Share of stimuli answered too fast to be a reaction (<100 ms)",
+      "cohen_d (ASD\u2212TD)": 0.4788001539975791,
+      "p": 0.11294273806096553,
+      "q (FDR)": 0.5933159963607592
+    },
+    {
+      "feature": "beh_rt_sd_ms",
+      "modality": "Behavior",
+      "meaning": "Trial-to-trial variability of reaction time (ms)",
+      "cohen_d (ASD\u2212TD)": 0.36664437608521383,
+      "p": 0.18446987183333108,
+      "q (FDR)": 0.6037195805454472
+    },
+    {
+      "feature": "eeg_global_rel_alpha",
+      "modality": "EEG",
+      "meaning": "Resting EEG across the whole scalp: share of power in the alpha band (8-13 Hz)",
+      "cohen_d (ASD\u2212TD)": -0.3557825440790779,
+      "p": 0.17622300663749046,
+      "q (FDR)": 0.6037195805454472
+    },
+    {
+      "feature": "eeg_global_rel_delta",
+      "modality": "EEG",
+      "meaning": "Resting EEG across the whole scalp: share of power in the delta band (1-4 Hz)",
+      "cohen_d (ASD\u2212TD)": 0.35065752205250805,
+      "p": 0.1483289990901898,
+      "q (FDR)": 0.5933159963607592
+    },
+    {
+      "feature": "eeg_occipital_alpha_peak_power",
+      "modality": "EEG",
+      "meaning": "Resting EEG over occipital scalp: height of the alpha rhythm above background",
+      "cohen_d (ASD\u2212TD)": -0.3389425299779612,
+      "p": 0.16565706423243276,
+      "q (FDR)": 0.6037195805454472
+    },
+    {
+      "feature": "eeg_temporal_rel_gamma",
+      "modality": "EEG",
+      "meaning": "Resting EEG over temporal scalp: share of power in the gamma band (30-45 Hz)",
+      "cohen_d (ASD\u2212TD)": -0.33694141496783375,
+      "p": 0.04986845691912793,
+      "q (FDR)": 0.5933159963607592
+    },
+    {
+      "feature": "beh_miss_rate",
+      "modality": "Behavior",
+      "meaning": "Share of stimuli with no response",
+      "cohen_d (ASD\u2212TD)": 0.3294089495570538,
+      "p": 0.13345522305248955,
+      "q (FDR)": 0.5933159963607592
+    },
+    {
+      "feature": "eeg_temporal_aperiodic_exponent",
+      "modality": "EEG",
+      "meaning": "Resting EEG over temporal scalp: steepness of the background 1/f spectrum (often linked to excitation/inhibition balance)",
+      "cohen_d (ASD\u2212TD)": 0.328765467327946,
+      "p": 0.11589173578439947,
+      "q (FDR)": 0.5933159963607592
+    },
+    {
+      "feature": "eeg_temporal_theta_beta",
+      "modality": "EEG",
+      "meaning": "Resting EEG over temporal scalp: ratio of slow (theta) to fast (beta) activity, log scale",
+      "cohen_d (ASD\u2212TD)": 0.32501597833195717,
+      "p": 0.12188863252800672,
+      "q (FDR)": 0.5933159963607592
+    },
+    {
+      "feature": "eeg_central_rel_alpha",
+      "modality": "EEG",
+      "meaning": "Resting EEG over central scalp: share of power in the alpha band (8-13 Hz)",
+      "cohen_d (ASD\u2212TD)": -0.3224320436512183,
+      "p": 0.08931008191173793,
+      "q (FDR)": 0.5933159963607592
+    },
+    {
+      "feature": "eeg_temporal_rel_beta",
+      "modality": "EEG",
+      "meaning": "Resting EEG over temporal scalp: share of power in the beta band (13-30 Hz)",
+      "cohen_d (ASD\u2212TD)": -0.3107198120967426,
+      "p": 0.026206842425210312,
+      "q (FDR)": 0.47172316365378564
+    }
+  ]
+}

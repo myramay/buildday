@@ -44,3 +44,17 @@ next-env.d.ts
 # local SQLite
 prisma/*.db
 prisma/*.db-journal
+
+# research pipeline: raw and derived participant data never enter the repo
+/research/data/
+/research/.venv/
+/research/**/__pycache__/
+/research/.pytest_cache/
+*.bdf
+*.edf
+*.set
+*.fdt
+*.vhdr
+*.vmrk
+*.eeg
+/research/*.egg-info/
